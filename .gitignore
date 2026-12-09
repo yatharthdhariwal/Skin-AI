@@ -1,0 +1,8 @@
+.env
+**/.env
+__pycache__/
+*.pyc
+*.bak
+~$*
+progress_data.json
+.venv/

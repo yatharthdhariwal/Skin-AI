@@ -1,0 +1,4102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkinAI — Autonomous Visual Dermatology Screening</title>
+    <meta name="description" content="SkinAI is an autonomous visual dermatology screening assistant powered by vision AI. Inspect skin concerns, receive structured differential analysis, routine guidance, and clinical triage.">
+    
+    <!-- Google Fonts: Newsreader (Editorial Serif), Geist (Neo-Grotesque Sans), Geist Mono (Technical Monospace) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700&family=Geist:wght@300;400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ─────────────────────────────────────────────────────────────
+           FORGE DESIGN SYSTEM TOKENS & ROOTS
+        ───────────────────────────────────────────────────────────── */
+        :root {
+            /* Paper Palette (Light Mode / Editorial Linen) */
+            --paper: #f5f4f0;
+            --paper-lifted: #efeee9;
+            --paper-card: #ffffff;
+            --ink: #1a1612;
+            --ink-muted: #6b665f;
+            --ink-subtle: #8f8a82;
+            --line: rgba(26, 22, 18, 0.1);
+            --line-strong: rgba(26, 22, 18, 0.22);
+            --line-dashed: rgba(26, 22, 18, 0.15);
+
+            /* Night Palette (Forge Deep Warm Charcoal) */
+            --night: #1c1916;
+            --night-panel: #221f1b;
+            --night-card: #282420;
+            --night-card-hover: #312c27;
+            --night-ink: #f3f1ec;
+            --night-muted: #a8a49c;
+            --night-subtle: #7a766e;
+            --night-line: rgba(255, 255, 255, 0.08);
+            --night-line-strong: rgba(255, 255, 255, 0.16);
+            --night-dashed: rgba(255, 255, 255, 0.12);
+
+            /* Semantic Health & Status Indicators */
+            --healthy: #6aa67a;
+            --healthy-bg: rgba(106, 166, 122, 0.15);
+            --issue: #d9733a;
+            --issue-bg: rgba(217, 115, 58, 0.15);
+            --improve: #6f95d6;
+            --improve-bg: rgba(111, 149, 214, 0.15);
+            --accent-amber: #b45309;
+            --accent-amber-bg: rgba(180, 83, 9, 0.12);
+            --accent-rose: #dc2626;
+            --accent-rose-bg: rgba(220, 38, 38, 0.12);
+
+            /* Typography */
+            --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+            /* Active Theme Pointers */
+            --bg-page: var(--paper);
+            --text-page: var(--ink);
+            --text-page-muted: var(--ink-muted);
+            --text-page-subtle: var(--ink-subtle);
+            --card-page: var(--paper-card);
+            --border-page: var(--line);
+            --border-page-strong: var(--line-strong);
+            --glass-bg: rgba(245, 244, 240, 0.78);
+            --glass-border: rgba(26, 22, 18, 0.07);
+        }
+
+        .dark-theme {
+            --bg-page: var(--night);
+            --text-page: var(--night-ink);
+            --text-page-muted: var(--night-muted);
+            --text-page-subtle: var(--night-subtle);
+            --card-page: var(--night-panel);
+            --border-page: var(--night-line);
+            --border-page-strong: var(--night-line-strong);
+            --glass-bg: rgba(34, 31, 27, 0.82);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Reset & Base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-page);
+            font-family: var(--font-sans);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        #live-bg {
+            display: none; /* Replaced by Forge halftone and clean patterns */
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           FORGE HALFTONE & DOT TEXTURES
+        ───────────────────────────────────────────────────────────── */
+        .hero-halftone {
+            background-image: 
+                radial-gradient(circle at 32.5px 71.5px, rgba(217, 115, 58, 0.35) 1.25px, transparent 1.7px),
+                radial-gradient(circle at 84.5px 19.5px, rgba(111, 149, 214, 0.4) 1.25px, transparent 1.7px),
+                radial-gradient(circle at 123.5px 162.5px, rgba(217, 115, 58, 0.25) 1.25px, transparent 1.7px),
+                radial-gradient(circle at 6.5px 6.5px, rgba(110, 104, 94, 0.18) 1.1px, transparent 1.5px);
+            background-size: 160px 160px, 120px 120px, 200px 200px, 24px 24px;
+        }
+
+        .dark-theme .hero-halftone {
+            background-image: 
+                radial-gradient(circle at 32.5px 71.5px, rgba(217, 115, 58, 0.2) 1.25px, transparent 1.7px),
+                radial-gradient(circle at 84.5px 19.5px, rgba(111, 149, 214, 0.25) 1.25px, transparent 1.7px),
+                radial-gradient(circle at 6.5px 6.5px, rgba(255, 255, 255, 0.08) 1.1px, transparent 1.5px);
+        }
+
+        .dark-halftone-pattern {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.1px, transparent 1.4px);
+            background-size: 24px 24px;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           CONTAINERS & GRID UTILITIES
+        ───────────────────────────────────────────────────────────── */
+        .container-page {
+            width: 100%;
+            max-width: 74rem;
+            margin-inline: auto;
+            padding-inline: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .container-page {
+                padding-inline: 2.25rem;
+            }
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           FORGE FLOATING PILL HEADER
+        ───────────────────────────────────────────────────────────── */
+        #site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 0.85rem 1.25rem;
+            pointer-events: none;
+        }
+
+        .header-wrapper {
+            max-width: 88rem;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand-link {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-page);
+            height: 48px;
+            padding: 0 0.5rem;
+            transition: opacity 0.2s ease;
+        }
+
+        .brand-link:hover {
+            opacity: 0.85;
+        }
+
+        .brand-svg {
+            width: 26px;
+            height: 26px;
+            color: var(--text-page);
+        }
+
+        .brand-text {
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            color: var(--text-page);
+        }
+
+        .glass-day-pill {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            border: 1px solid var(--glass-border);
+            border-radius: 999px;
+            padding: 0.35rem 0.5rem;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .dark-theme .glass-day-pill {
+            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-links {
+            display: none;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        @media (min-width: 860px) {
+            .nav-links {
+                display: flex;
+            }
+        }
+
+        .nav-link {
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-page-muted);
+            text-decoration: none;
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: color 0.15s ease, background-color 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: var(--text-page);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .dark-theme .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.07);
+        }
+
+        .nav-link.active {
+            color: var(--text-page);
+            background-color: rgba(0, 0, 0, 0.06);
+            font-weight: 600;
+        }
+
+        .dark-theme .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           FORGE BUTTONS
+        ───────────────────────────────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-radius: 999px;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            font-size: 14px;
+            letter-spacing: -0.01em;
+            padding: 0.55rem 1.25rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+            text-decoration: none;
+            user-select: none;
+            border: 1px solid transparent;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.95rem;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background-color: var(--ink);
+            color: #ffffff;
+            border-color: var(--ink);
+        }
+
+        .btn-primary:hover {
+            background-color: #2b2520;
+            border-color: #2b2520;
+        }
+
+        .dark-theme .btn-primary {
+            background-color: #f3f1ec;
+            color: #1a1612;
+            border-color: #f3f1ec;
+        }
+
+        .dark-theme .btn-primary:hover {
+            background-color: #ffffff;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-page);
+            border-color: var(--border-page-strong);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+            border-color: var(--text-page);
+        }
+
+        .dark-theme .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: transparent;
+            border: none;
+            color: var(--text-page-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            color: var(--text-page);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .dark-theme .icon-btn:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Pulsing Status Dot */
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--healthy);
+            display: inline-block;
+            box-shadow: 0 0 0 2px rgba(106, 166, 122, 0.25);
+            animation: pulse-dot 2.4s infinite ease-in-out;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(106, 166, 122, 0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(106, 166, 122, 0.05); }
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SECTION 0: HERO SECTION (FORGE STYLE)
+        ───────────────────────────────────────────────────────────── */
+        #hero {
+            position: relative;
+            padding-top: 7rem;
+            padding-bottom: 5rem;
+            overflow: hidden;
+            background-color: var(--bg-page);
+        }
+
+        @media (min-width: 768px) {
+            #hero {
+                padding-top: 9rem;
+                padding-bottom: 6rem;
+            }
+        }
+
+        .hero-bg-dots {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 58rem;
+            margin: 0 auto;
+        }
+
+        .eyebrow-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            background: rgba(26, 22, 18, 0.04);
+            border: 1px solid var(--border-page);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-page-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .dark-theme .eyebrow-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.6rem, 5.8vw, 4.8rem);
+            font-weight: 400;
+            line-height: 1.05;
+            letter-spacing: -0.028em;
+            color: var(--text-page);
+            margin-bottom: 1.35rem;
+            text-wrap: balance;
+        }
+
+        .hero-title em, .hero-title i {
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .hero-description {
+            font-family: var(--font-sans);
+            font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+            line-height: 1.55;
+            color: var(--text-page-muted);
+            max-width: 44rem;
+            margin: 0 auto 2.25rem;
+            text-wrap: balance;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            margin-bottom: 3.5rem;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           FORGE SIGNATURE WORKSTATION CENTERPIECE CARD
+        ───────────────────────────────────────────────────────────── */
+        .workstation-card {
+            background: var(--card-page);
+            border: 1px solid var(--border-page-strong);
+            border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 20px 40px -15px rgba(26, 22, 18, 0.08);
+            overflow: hidden;
+            text-align: left;
+            transition: box-shadow 0.25s ease;
+        }
+
+        .dark-theme .workstation-card {
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        .workstation-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1.25rem;
+            border-bottom: 1px solid var(--border-page);
+            background: rgba(0, 0, 0, 0.015);
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .dark-theme .workstation-header {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .workstation-telemetry {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-page-subtle);
+        }
+
+        .telemetry-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .workstation-tabs {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: 999px;
+            padding: 3px;
+        }
+
+        .dark-theme .workstation-tabs {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .ws-tab-btn {
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-page-muted);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .ws-tab-btn:hover {
+            color: var(--text-page);
+        }
+
+        .ws-tab-btn.active {
+            background: var(--card-page);
+            color: var(--text-page);
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .workstation-body {
+            padding: 1.75rem;
+        }
+
+        @media (min-width: 768px) {
+            .workstation-body {
+                padding: 2.25rem;
+            }
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           VIEWS (Single Page Application Containers)
+        ───────────────────────────────────────────────────────────── */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SCREENING STUDIO (UPLOAD & SAMPLES)
+        ───────────────────────────────────────────────────────────── */
+        .studio-grid {
+            display: grid;
+            gap: 1.75rem;
+        }
+
+        @media (min-width: 992px) {
+            .studio-grid {
+                grid-template-columns: 1.35fr 1fr;
+            }
+        }
+
+        /* Forge Minimalist Dropzone */
+        .dropzone-box {
+            border: 1.5px dashed var(--border-page-strong);
+            border-radius: 16px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.015);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .dark-theme .dropzone-box {
+            background: rgba(255, 255, 255, 0.015);
+        }
+
+        .dropzone-box:hover, .dropzone-box.drag-over {
+            border-color: var(--text-page);
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .dark-theme .dropzone-box:hover, .dark-theme .dropzone-box.drag-over {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--night-ink);
+        }
+
+        .dropzone-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            border-radius: 12px;
+            background: rgba(26, 22, 18, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-page);
+        }
+
+        .dark-theme .dropzone-icon {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .dropzone-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-page);
+            margin-bottom: 0.35rem;
+        }
+
+        .dropzone-sub {
+            font-size: 13px;
+            color: var(--text-page-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        .file-format-pills {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .file-format-pill {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            background: rgba(26, 22, 18, 0.04);
+            color: var(--text-page-subtle);
+        }
+
+        .dark-theme .file-format-pill {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Multi Thumbnail Preview Grid */
+        #multi-thumb-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+
+        .thumb-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-page-strong);
+            background: var(--bg-page);
+        }
+
+        .thumb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumb-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(26, 22, 18, 0.75);
+            color: #ffffff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .thumb-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 22, 18, 0.85);
+            color: #ffffff;
+            font-size: 9.5px;
+            font-family: var(--font-mono);
+            padding: 2px 4px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .thumb-add {
+            aspect-ratio: 1;
+            border: 1.5px dashed var(--border-page-strong);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-page-muted);
+            cursor: pointer;
+            position: relative;
+            font-size: 11px;
+        }
+
+        .thumb-add input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Clinical Patient Concern Input */
+        .concern-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-top: 1.25rem;
+        }
+
+        .concern-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .concern-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-page);
+        }
+
+        .concern-char-count {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-page-subtle);
+        }
+
+        .concern-char-count.warn { color: var(--accent-amber); }
+        .concern-char-count.limit { color: var(--accent-rose); font-weight: 700; }
+
+        .concern-textarea {
+            width: 100%;
+            min-height: 85px;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-page);
+            background: rgba(0, 0, 0, 0.02);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            color: var(--text-page);
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .dark-theme .concern-textarea {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .concern-textarea:focus {
+            border-color: var(--text-page);
+            background: var(--card-page);
+        }
+
+        .quick-tips-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .tip-chip {
+            font-size: 11.5px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-page);
+            color: var(--text-page-muted);
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .dark-theme .tip-chip {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tip-chip:hover {
+            color: var(--text-page);
+            border-color: var(--text-page-muted);
+        }
+
+        /* Clinical Preset Samples */
+        .samples-card {
+            border: 1px solid var(--border-page);
+            border-radius: 16px;
+            padding: 1.25rem;
+            background: rgba(0, 0, 0, 0.015);
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .dark-theme .samples-card {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .samples-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-page);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sample-item-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 0.85rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-page);
+            background: var(--card-page);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: left;
+        }
+
+        .sample-item-btn:hover {
+            border-color: var(--text-page);
+            transform: translateX(2px);
+        }
+
+        .sample-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-page);
+        }
+
+        .sample-tag {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--text-page-subtle);
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           TELEMETRY LOADING SEQUENCE (FORGE INCIDENT RESOLUTION STYLE)
+        ───────────────────────────────────────────────────────────── */
+        #loading-screen {
+            display: none;
+            padding: 2.5rem 1rem;
+            text-align: center;
+        }
+
+        .loading-terminal {
+            max-width: 32rem;
+            margin: 0 auto;
+            border: 1px solid var(--border-page-strong);
+            border-radius: 16px;
+            background: var(--night);
+            color: var(--night-ink);
+            padding: 1.5rem;
+            text-align: left;
+            box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--night-line);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--night-subtle);
+        }
+
+        .loading-steps {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+        }
+
+        .loading-steps li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--night-subtle);
+            transition: color 0.2s ease;
+        }
+
+        .loading-steps li.active {
+            color: var(--night-ink);
+            font-weight: 600;
+        }
+
+        .loading-steps li.done {
+            color: var(--healthy);
+        }
+
+        .step-indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1.5px solid currentColor;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            flex-shrink: 0;
+        }
+
+        .loading-steps li.active .step-indicator {
+            border-color: var(--improve);
+            animation: spin 1s linear infinite;
+            border-top-color: transparent;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           PHOTO QUALITY GATE SCREEN
+        ───────────────────────────────────────────────────────────── */
+        #quality-screen {
+            display: none;
+            border: 1px solid var(--accent-amber);
+            border-radius: 16px;
+            background: var(--accent-amber-bg);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quality-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--accent-amber);
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 0.75rem;
+        }
+
+        #quality-issues-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+            font-size: 13.5px;
+            color: var(--text-page);
+        }
+
+        #quality-issues-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #retake-tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .retake-tip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 12.5px;
+            color: var(--text-page-muted);
+            background: var(--card-page);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-page);
+        }
+
+        .retake-tip-icon {
+            color: var(--healthy);
+            flex-shrink: 0;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           CLINICAL RESULTS DOSSIER (FORGE EDITORIAL DOSSIER STYLE)
+        ───────────────────────────────────────────────────────────── */
+        #results-container {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .results-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-page);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .results-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-page-subtle);
+        }
+
+        .result-mode-pill {
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-page-strong);
+            background: rgba(0, 0, 0, 0.03);
+            font-size: 11px;
+            color: var(--text-page-muted);
+        }
+
+        /* Severity Banners */
+        .severity-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .severity-routine {
+            background: var(--healthy-bg);
+            color: var(--healthy);
+            border: 1px solid rgba(106, 166, 122, 0.3);
+        }
+
+        .severity-consult {
+            background: var(--accent-amber-bg);
+            color: var(--accent-amber);
+            border: 1px solid rgba(180, 83, 9, 0.3);
+        }
+
+        .severity-urgent {
+            background: var(--accent-rose-bg);
+            color: var(--accent-rose);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        /* Clinical Summary Paragraph */
+        .clinical-summary-card {
+            border: 1px solid var(--border-page);
+            border-radius: 16px;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.015);
+            margin-bottom: 1.75rem;
+        }
+
+        .dark-theme .clinical-summary-card {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .summary-title {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            font-weight: 400;
+            color: var(--text-page);
+            margin-bottom: 0.5rem;
+        }
+
+        #result-summary {
+            font-size: 14.5px;
+            line-height: 1.6;
+            color: var(--text-page-muted);
+            margin-bottom: 1rem;
+        }
+
+        #result-tags {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .tag-chip {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background: var(--card-page);
+            border: 1px solid var(--border-page-strong);
+            color: var(--text-page);
+        }
+
+        /* Screening Summary Dot Matrix */
+        .screening-matrix-card {
+            border: 1px solid var(--border-page);
+            border-radius: 16px;
+            padding: 1.5rem;
+            background: var(--card-page);
+            margin-bottom: 1.75rem;
+        }
+
+        .matrix-title {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-page-subtle);
+            margin-bottom: 1rem;
+        }
+
+        #screening-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .summary-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .summary-label {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-page-muted);
+        }
+
+        .dot-bar {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(26, 22, 18, 0.12);
+            transition: background 0.3s ease;
+        }
+
+        .dark-theme .dot {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .dot.filled {
+            background: var(--issue);
+        }
+
+        /* Possible Conditions Cards */
+        .conditions-section-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--text-page);
+            margin-bottom: 1rem;
+        }
+
+        #conditions-grid {
+            display: grid;
+            gap: 1.25rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            margin-bottom: 2rem;
+        }
+
+        .condition-card {
+            border: 1px solid var(--border-page);
+            border-radius: 16px;
+            padding: 1.4rem;
+            background: var(--card-page);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .condition-card:hover {
+            border-color: var(--border-page-strong);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+        }
+
+        .condition-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .condition-name {
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-page);
+        }
+
+        .conf-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .conf-higher { background: var(--healthy-bg); color: var(--healthy); }
+        .conf-moderate { background: var(--improve-bg); color: var(--improve); }
+        .conf-low { background: rgba(0, 0, 0, 0.05); color: var(--text-page-muted); }
+        .dark-theme .conf-low { background: rgba(255, 255, 255, 0.07); }
+
+        .progress-bar-bg {
+            height: 4px;
+            width: 100%;
+            background: rgba(26, 22, 18, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .dark-theme .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--ink);
+            border-radius: 999px;
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .dark-theme .progress-bar-fill {
+            background: var(--night-ink);
+        }
+
+        .evidence-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            margin-top: 0.25rem;
+            font-size: 12.5px;
+            color: var(--text-page-muted);
+        }
+
+        .evidence-list li::before {
+            content: "• ";
+            color: var(--text-page-subtle);
+        }
+
+        /* Follow-Up Dynamic Quiz */
+        #followup-card {
+            border: 1px solid var(--border-page-strong);
+            border-radius: 16px;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.015);
+            margin-bottom: 2rem;
+        }
+
+        .dark-theme #followup-card {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .quiz-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-page);
+            margin-bottom: 0.5rem;
+        }
+
+        .quiz-sub {
+            font-size: 12.5px;
+            color: var(--text-page-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        .quiz-question {
+            margin-bottom: 1rem;
+        }
+
+        .quiz-question label {
+            display: block;
+            font-size: 13.5px;
+            color: var(--text-page);
+            margin-bottom: 0.45rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            gap: 0.45rem;
+        }
+
+        .quiz-opt-btn {
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 500;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-page);
+            background: var(--card-page);
+            color: var(--text-page-muted);
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .quiz-opt-btn:hover {
+            color: var(--text-page);
+            border-color: var(--text-page-muted);
+        }
+
+        .quiz-opt-btn.selected {
+            background: var(--ink);
+            color: #ffffff;
+            border-color: var(--ink);
+        }
+
+        .dark-theme .quiz-opt-btn.selected {
+            background: var(--night-ink);
+            color: #1a1612;
+            border-color: var(--night-ink);
+        }
+
+        #update-assessment-btn {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        #quiz-feedback {
+            display: none;
+            margin-top: 0.85rem;
+            font-size: 12.5px;
+            color: var(--healthy);
+        }
+
+        /* SkinAI Conversational Chatbot */
+        #skinai-chatbot-card {
+            margin-top: 1.75rem;
+            border: 1px solid var(--border-page-strong);
+            border-radius: 16px;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.015);
+        }
+
+        .dark-theme #skinai-chatbot-card {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .chatbot-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .chatbot-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-page);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chatbot-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-page-strong);
+            color: var(--text-page-muted);
+        }
+
+        .chatbot-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 1rem;
+        }
+
+        .chat-suggestion-chip {
+            font-family: var(--font-sans);
+            font-size: 12px;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-page);
+            background: var(--card-page);
+            color: var(--text-page-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chat-suggestion-chip:hover {
+            color: var(--text-page);
+            border-color: var(--text-page-muted);
+        }
+
+        .chatbot-messages {
+            max-height: 420px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-page);
+            background: var(--card-page);
+            margin-bottom: 0.85rem;
+        }
+
+        .chat-msg {
+            display: flex;
+            flex-direction: column;
+            max-width: 88%;
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .chat-msg.assistant {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .chat-msg-role {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-page-subtle);
+            margin-bottom: 0.25rem;
+        }
+
+        .chat-msg-body {
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-page);
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-page);
+        }
+
+        .dark-theme .chat-msg-body {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .chat-msg.user .chat-msg-body {
+            background: var(--ink);
+            color: #ffffff;
+            border-color: var(--ink);
+        }
+
+        .dark-theme .chat-msg.user .chat-msg-body {
+            background: var(--night-ink);
+            color: #1a1612;
+            border-color: var(--night-ink);
+        }
+
+        .chat-msg-body h3, .chat-msg-body h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0.6rem 0 0.3rem;
+        }
+
+        .chat-msg-body ul {
+            padding-left: 1.2rem;
+            margin: 0.35rem 0;
+            list-style: disc;
+        }
+
+        .chat-msg-body p {
+            margin: 0.35rem 0;
+        }
+
+        .chatbot-input-row {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        .chatbot-input-row input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-page-strong);
+            background: var(--card-page);
+            color: var(--text-page);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .chatbot-input-row input:focus {
+            border-color: var(--text-page);
+        }
+
+        /* Routine & Guidance Tabs */
+        .tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-page);
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-page-muted);
+            padding: 0.45rem 0.95rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-page);
+        }
+
+        .tab-btn.active {
+            color: var(--text-page);
+            background: rgba(0, 0, 0, 0.05);
+            border-color: var(--border-page);
+            font-weight: 600;
+        }
+
+        .dark-theme .tab-btn.active {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .routine-split-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            margin-bottom: 1.5rem;
+        }
+
+        .routine-column {
+            border: 1px solid var(--border-page);
+            border-radius: 14px;
+            padding: 1.25rem;
+            background: rgba(0, 0, 0, 0.015);
+        }
+
+        .dark-theme .routine-column {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .routine-column-title {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: var(--text-page);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .routine-step {
+            display: flex;
+            gap: 0.85rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .step-number {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .dark-theme .step-number {
+            background: var(--night-ink);
+            color: #1a1612;
+        }
+
+        .step-type {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-page);
+        }
+
+        .step-suggestion {
+            font-size: 13px;
+            color: var(--text-page-muted);
+        }
+
+        .step-why {
+            font-size: 11.5px;
+            color: var(--text-page-subtle);
+            margin-top: 2px;
+        }
+
+        /* OTC Ingredients */
+        #container-otc {
+            display: grid;
+            gap: 0.85rem;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+
+        .otc-card {
+            border: 1px solid var(--border-page);
+            border-radius: 12px;
+            padding: 1.15rem;
+            background: var(--card-page);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .otc-card:hover {
+            border-color: var(--border-page-strong);
+        }
+
+        .otc-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-page);
+            margin-bottom: 0.35rem;
+        }
+
+        .otc-expand-icon {
+            transition: transform 0.2s ease;
+        }
+
+        .otc-card.expanded .otc-expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .otc-details {
+            display: none;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border-page);
+            font-size: 12px;
+            color: var(--text-page-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .otc-card:not(.expanded) .otc-details {
+            display: none;
+        }
+
+        .otc-detail-label {
+            font-weight: 600;
+            color: var(--text-page);
+            font-size: 11.5px;
+        }
+
+        /* Red Flags Card */
+        #red-flags-card {
+            display: none;
+            margin-top: 1.75rem;
+        }
+
+        .red-flag-card {
+            border: 1px solid var(--accent-rose);
+            background: var(--accent-rose-bg);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .red-flag-card.consult {
+            border-color: var(--accent-amber);
+            background: var(--accent-amber-bg);
+        }
+
+        /* Results Action Footer */
+        .results-actions-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-page);
+        }
+
+        .medical-disclaimer-note {
+            font-size: 11.5px;
+            line-height: 1.5;
+            color: var(--text-page-subtle);
+            margin-top: 1.5rem;
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--border-page);
+        }
+
+        .dark-theme .medical-disclaimer-note {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SECTION 1: "HOW SKINAI WORKS" BENTO GRID (FORGE NIGHT MODE)
+        ───────────────────────────────────────────────────────────── */
+        #how-it-works {
+            background-color: var(--night);
+            color: var(--night-ink);
+            padding-top: 6rem;
+            padding-bottom: 7rem;
+            position: relative;
+        }
+
+        .dashed-divider {
+            border-top: 1px dashed var(--night-dashed);
+            width: 100%;
+            margin-bottom: 4rem;
+        }
+
+        .marquee-section {
+            margin-bottom: 5rem;
+            text-align: center;
+        }
+
+        .marquee-sub {
+            font-size: 13.5px;
+            color: var(--night-subtle);
+            margin-bottom: 1.5rem;
+            font-family: var(--font-sans);
+        }
+
+        .marquee-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            opacity: 0.75;
+        }
+
+        .marquee-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-heading);
+            font-size: 1.25rem;
+            font-style: italic;
+            color: var(--night-muted);
+        }
+
+        .bento-headline {
+            font-family: var(--font-heading);
+            font-size: clamp(2rem, 3.8vw, 3.1rem);
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: var(--night-ink);
+            max-width: 48rem;
+            margin-bottom: 3.5rem;
+            text-wrap: balance;
+        }
+
+        .bento-grid-4 {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .bento-grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .bento-card {
+            border: 1px solid var(--night-line);
+            border-radius: 20px;
+            background: var(--night-panel);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .bento-card:hover {
+            border-color: var(--night-line-strong);
+            background: var(--night-card);
+            transform: translateY(-2px);
+        }
+
+        .bento-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bento-index {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--night-subtle);
+        }
+
+        .bento-title {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 400;
+            line-height: 1.2;
+            color: var(--night-ink);
+            margin-bottom: 0.5rem;
+        }
+
+        .bento-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--night-muted);
+        }
+
+        .bento-telemetry-tag {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--night-line);
+            color: var(--night-muted);
+            width: fit-content;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SECTION 3: PROGRESS TRACKER VIEW
+        ───────────────────────────────────────────────────────────── */
+        #progress-timeline {
+            display: grid;
+            gap: 1.25rem;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            margin-top: 1.5rem;
+        }
+
+        .progress-entry {
+            border: 1px solid var(--border-page);
+            border-radius: 14px;
+            background: var(--card-page);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .progress-entry-info {
+            padding: 1rem;
+        }
+
+        .progress-entry-date {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-page-subtle);
+            margin-bottom: 0.25rem;
+        }
+
+        .progress-entry-note {
+            font-size: 13px;
+            color: var(--text-page);
+            line-height: 1.45;
+        }
+
+        .progress-entry-remove {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: rgba(0, 0, 0, 0.02);
+            border-top: 1px solid var(--border-page);
+            color: var(--text-page-subtle);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.12s ease;
+        }
+
+        .progress-entry-remove:hover {
+            color: var(--accent-rose);
+            background: var(--accent-rose-bg);
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SECTION 4: BEFORE / AFTER COMPARISON SLIDER
+        ───────────────────────────────────────────────────────────── */
+        .compare-inputs-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            margin-bottom: 2rem;
+        }
+
+        .compare-upload-card {
+            border: 1.5px dashed var(--border-page-strong);
+            border-radius: 16px;
+            padding: 2rem 1.25rem;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.015);
+            cursor: pointer;
+        }
+
+        .compare-box-preview {
+            width: 100%;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        #comparison-viewer {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        #compare-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            aspect-ratio: 4/3;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-page-strong);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            user-select: none;
+        }
+
+        #compare-before-img, #compare-after-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #compare-after-img-wrap {
+            position: absolute;
+            inset: 0;
+            clip-path: inset(0 50% 0 0);
+        }
+
+        #compare-slider {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 3px;
+            background: #ffffff;
+            cursor: ew-resize;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            transform: translateX(-50%);
+        }
+
+        .slider-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #1a1612;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            font-size: 13px;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SECTION 5: ADVISORY QUOTE (FORGE SECTION 8 STYLE)
+        ───────────────────────────────────────────────────────────── */
+        .quote-section {
+            padding: 6rem 1.5rem;
+            text-align: center;
+            background-color: var(--bg-page);
+            border-top: 1px solid var(--border-page);
+        }
+
+        .editorial-quote {
+            font-family: var(--font-heading);
+            font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+            font-weight: 400;
+            line-height: 1.25;
+            letter-spacing: -0.018em;
+            color: var(--text-page);
+            max-width: 52rem;
+            margin: 0 auto 1.5rem;
+            text-wrap: balance;
+        }
+
+        .quote-author {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-page-subtle);
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SECTION 6: CTA (FORGE SECTION 9 STYLE)
+        ───────────────────────────────────────────────────────────── */
+        .cta-section {
+            background-color: var(--bg-page);
+            padding: 6rem 1.5rem 7rem;
+            text-align: center;
+            border-top: 1px solid var(--border-page);
+        }
+
+        .cta-title {
+            font-family: var(--font-heading);
+            font-size: clamp(2.4rem, 4.8vw, 4rem);
+            font-weight: 400;
+            line-height: 1.08;
+            letter-spacing: -0.025em;
+            color: var(--text-page);
+            margin-bottom: 1.25rem;
+        }
+
+        .cta-desc {
+            font-size: 1.1rem;
+            color: var(--text-page-muted);
+            max-width: 36rem;
+            margin: 0 auto 2.25rem;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           FOOTER (FORGE NIGHT DASHED FOOTER)
+        ───────────────────────────────────────────────────────────── */
+        #site-footer {
+            margin-top: auto;
+            background-color: var(--night);
+            color: var(--night-ink);
+            border-top: 1px dashed var(--night-dashed);
+            padding: 4.5rem 1.5rem 3rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            gap: 3rem;
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .footer-grid {
+                grid-template-columns: 1.4fr 2fr;
+            }
+        }
+
+        .footer-brand-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .footer-tagline {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            line-height: 1.35;
+            color: var(--night-ink);
+            max-width: 22rem;
+        }
+
+        .footer-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 1rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 12.5px;
+            color: var(--night-muted);
+            width: fit-content;
+        }
+
+        .footer-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-col-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--night-subtle);
+            margin-bottom: 1rem;
+        }
+
+        .footer-col-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .footer-col-links a, .footer-col-links button {
+            color: var(--night-muted);
+            text-decoration: none;
+            font-size: 13.5px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            padding: 0;
+            transition: color 0.15s ease;
+        }
+
+        .footer-col-links a:hover, .footer-col-links button:hover {
+            color: #ffffff;
+        }
+
+        .footer-bottom-bar {
+            margin-top: 3.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--night-line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--night-subtle);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           SETTINGS MODAL
+        ───────────────────────────────────────────────────────────── */
+        #settings-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
+
+        #settings-modal.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--card-page);
+            border: 1px solid var(--border-page-strong);
+            border-radius: 20px;
+            max-width: 28rem;
+            width: 100%;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            text-align: left;
+        }
+
+        .modal-title {
+            font-family: var(--font-heading);
+            font-size: 1.45rem;
+            color: var(--text-page);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-desc {
+            font-size: 13px;
+            color: var(--text-page-muted);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-page);
+            background: rgba(0, 0, 0, 0.02);
+            font-family: var(--font-mono);
+            font-size: 12.5px;
+            color: var(--text-page);
+            margin-bottom: 1.5rem;
+            outline: none;
+        }
+
+        .dark-theme .modal-input {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* ─────────────────────────────────────────────────────────────
+           TOAST NOTIFICATION
+        ───────────────────────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 300;
+            padding: 0.75rem 1.25rem;
+            border-radius: 999px;
+            background: var(--ink);
+            color: #ffffff;
+            font-size: 13px;
+            font-family: var(--font-sans);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .dark-theme .toast {
+            background: #ffffff;
+            color: #1a1612;
+        }
+
+        .toast.error {
+            background: var(--accent-rose);
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hidden canvas for fallback compatibility -->
+    <canvas id="live-bg" style="display:none;"></canvas>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         FORGE FLOATING PILL HEADER
+    ───────────────────────────────────────────────────────────── -->
+    <header id="site-header">
+        <div class="header-wrapper">
+            <!-- Logo with Forge geometric icon -->
+            <a href="#hero" class="brand-link" onclick="showView('screening')">
+                <svg viewBox="-4 -12 264 256" class="brand-svg" fill="currentColor">
+                    <path d="M30 3h222l-47 47H5c2-20 12-38 25-47Z"></path>
+                    <path d="M40 75h80l45 45H85L40 75Z"></path>
+                    <path d="M5 78l58 57v93L5 170V78Z"></path>
+                </svg>
+                <span class="brand-text">SkinAI</span>
+            </a>
+
+            <!-- Central Glass Pill Navigation -->
+            <div class="glass-day-pill">
+                <nav class="nav-links">
+                    <button id="nav-screening" class="nav-link nav-tab-btn active" onclick="showView('screening')">Screening Studio</button>
+                    <button id="nav-progress" class="nav-link nav-tab-btn" onclick="showView('progress')">Progress Tracker</button>
+                    <button id="nav-compare" class="nav-link nav-tab-btn" onclick="showView('compare')">Comparison</button>
+                    <button id="nav-privacy" class="nav-link nav-tab-btn" onclick="showView('privacy')">Clinical Ethics</button>
+                </nav>
+                <button class="btn btn-primary btn-sm" onclick="scrollToScreening()">Screen Skin</button>
+                <button id="open-settings" class="icon-btn" title="Settings">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+                <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- ─────────────────────────────────────────────────────────────
+             SECTION 0: HERO (FORGE TONE & EDITORIAL TYPOGRAPHY)
+        ───────────────────────────────────────────────────────────── -->
+        <section id="hero">
+            <div class="hero-bg-dots hero-halftone"></div>
+            
+            <div class="container-page">
+                <div class="hero-content">
+                    <div class="eyebrow-pill">
+                        <span class="live-dot"></span>
+                        <span id="api-status-text">Clinical Vision AI · Initializing...</span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        Dermatology screening,<br>
+                        <em>in steady hands.</em>
+                    </h1>
+
+                    <p class="hero-description">
+                        SkinAI is the autonomous screening assistant for skin health. It inspects lesions and patterns, correlates multi-angle optical findings, and delivers structured, explainable clinical guidance for your review.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="#workstation" class="btn btn-primary" onclick="scrollToScreening()">
+                            Start Visual Screening
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                        </a>
+                        <button class="btn btn-secondary" onclick="loadSample('acne')">
+                            Load Clinical Case Demo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ─────────────────────────────────────────────────────────────
+                     THE FORGE SIGNATURE WORKSTATION CENTERPIECE
+                ───────────────────────────────────────────────────────────── -->
+                <div id="workstation" class="workstation-card">
+                    <!-- Workstation Titlebar & Metadata -->
+                    <div class="workstation-header">
+                        <div class="workstation-telemetry">
+                            <span class="telemetry-item">
+                                <span class="live-dot"></span>
+                                <span>vision-v3.0.0</span>
+                            </span>
+                            <span class="telemetry-item">·</span>
+                            <span class="telemetry-item">latency: 28ms</span>
+                            <span class="telemetry-item">·</span>
+                            <span class="telemetry-item">privacy: zero-retention</span>
+                        </div>
+
+                        <div class="workstation-tabs">
+                            <button class="ws-tab-btn active" onclick="showView('screening')">Screening Studio</button>
+                            <button class="ws-tab-btn" onclick="showView('progress')">Progress Logs</button>
+                            <button class="ws-tab-btn" onclick="showView('compare')">Differential Slider</button>
+                            <button class="ws-tab-btn" onclick="showView('privacy')">Ethics & Safety</button>
+                        </div>
+                    </div>
+
+                    <div class="workstation-body">
+                        
+                        <!-- ══════════════════════════════════════════════════
+                             VIEW 1: SCREENING STUDIO (UPLOAD & RESULTS)
+                        ══════════════════════════════════════════════════ -->
+                        <div id="view-screening" class="view-section active">
+                            
+                            <!-- UPLOAD & INPUT CONTAINER -->
+                            <div id="upload-card">
+                                <div class="studio-grid">
+                                    <!-- Left: Drag & Drop Dropzone + Concern -->
+                                    <div>
+                                        <div id="dropzone" class="dropzone-box">
+                                            <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none;">
+                                            <div class="dropzone-icon">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                            </div>
+                                            <div class="dropzone-title">Upload photos of your skin concern</div>
+                                            <div class="dropzone-sub">Drag & drop up to 5 multi-angle images, or click to browse</div>
+                                            <button type="button" id="browse-btn" class="btn btn-secondary btn-sm" style="margin-bottom:1rem;">Select Images</button>
+                                            <div class="file-format-pills">
+                                                <span class="file-format-pill">JPEG</span>
+                                                <span class="file-format-pill">PNG</span>
+                                                <span class="file-format-pill">WEBP</span>
+                                                <span class="file-format-pill">MAX 10MB</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Multi-Thumbnail Preview -->
+                                        <div id="multi-thumb-grid"></div>
+
+                                        <!-- Clinical Concern Textarea -->
+                                        <div class="concern-box">
+                                            <div class="concern-header">
+                                                <label for="patient-concern" class="concern-label">Symptom notes & context (optional)</label>
+                                                <span id="concern-char-count" class="concern-char-count">0 / 1000</span>
+                                            </div>
+                                            <textarea id="patient-concern" class="concern-textarea" placeholder="e.g. Mildly itchy for 2 weeks, started after using a new cleanser, worse in cold weather..." maxlength="1000"></textarea>
+                                            <div class="quick-tips-row">
+                                                <span style="font-size:11.5px;color:var(--text-page-subtle);">Quick tags:</span>
+                                                <span class="tip-chip" onclick="appendConcernTip('Itchy')">+ Itchy</span>
+                                                <span class="tip-chip" onclick="appendConcernTip('Burning or stinging')">+ Stinging</span>
+                                                <span class="tip-chip" onclick="appendConcernTip('Appeared suddenly')">+ Sudden onset</span>
+                                                <span class="tip-chip" onclick="appendConcernTip('Spreading')">+ Spreading</span>
+                                                <span class="tip-chip" onclick="appendConcernTip('Recurrent')">+ Recurrent</span>
+                                            </div>
+                                        </div>
+
+                                        <button id="analyze-btn" class="btn btn-primary" style="width:100%;margin-top:1.5rem;" disabled>
+                                            Run Vision AI Screening
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                                        </button>
+                                    </div>
+
+                                    <!-- Right: Clinical Sample Presets & Information -->
+                                    <div class="samples-card">
+                                        <div class="samples-title">
+                                            <span>Clinical Sample Presets</span>
+                                            <span style="font-size:11px;color:var(--text-page-subtle);font-weight:400;">Keyless testing</span>
+                                        </div>
+                                        <p style="font-size:12.5px;color:var(--text-page-muted);line-height:1.45;">
+                                            Select any validated clinical case to test multi-condition differential identification and routine generation:
+                                        </p>
+
+                                        <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                                            <button class="sample-item-btn" onclick="loadSample('acne')">
+                                                <div>
+                                                    <div class="sample-name">Acne Vulgaris</div>
+                                                    <div class="sample-tag">Papules & comedones</div>
+                                                </div>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                            </button>
+
+                                            <button class="sample-item-btn" onclick="loadSample('eczema')">
+                                                <div>
+                                                    <div class="sample-name">Atopic Eczema</div>
+                                                    <div class="sample-tag">Erythematous scaly plaque</div>
+                                                </div>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                            </button>
+
+                                            <button class="sample-item-btn" onclick="loadSample('psoriasis')">
+                                                <div>
+                                                    <div class="sample-name">Plaque Psoriasis</div>
+                                                    <div class="sample-tag">Silvery micaceous scale</div>
+                                                </div>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                            </button>
+
+                                            <button class="sample-item-btn" onclick="loadSample('rosacea')">
+                                                <div>
+                                                    <div class="sample-name">Papulopustular Rosacea</div>
+                                                    <div class="sample-tag">Centrofacial flushing</div>
+                                                </div>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                            </button>
+
+                                            <button class="sample-item-btn" onclick="loadSample('contact_dermatitis')">
+                                                <div>
+                                                    <div class="sample-name">Contact Dermatitis</div>
+                                                    <div class="sample-tag">Vesicular localized reaction</div>
+                                                </div>
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                                            </button>
+                                        </div>
+
+                                        <div style="margin-top:auto;padding-top:1rem;border-top:1px solid var(--border-page);font-size:11.5px;color:var(--text-page-subtle);">
+                                            Powered by GPT-4o Vision API with Pydantic JSON schema validation and zero-log ephemeral pipelines.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PHOTO QUALITY GATE WARNING -->
+                            <div id="quality-screen">
+                                <div class="quality-header">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    <span>Photo Quality Assessment Gate</span>
+                                </div>
+                                <p style="font-size:13.5px;color:var(--text-page);margin-bottom:1rem;">
+                                    The image quality may compromise accurate visual analysis. Review the detected issues below:
+                                </p>
+                                <ul id="quality-issues-list"></ul>
+                                <div style="font-size:12px;font-weight:600;color:var(--text-page);margin-bottom:0.6rem;text-transform:uppercase;letter-spacing:0.06em;">Recommended Photography Tips:</div>
+                                <div id="retake-tips-grid"></div>
+                                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                                    <button class="btn btn-primary btn-sm" onclick="retakePhoto()">Retake / Choose Another Photo</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="proceedAnyway()">Proceed with Analysis Anyway</button>
+                                </div>
+                            </div>
+
+                            <!-- TELEMETRY LOADING STATE -->
+                            <div id="loading-screen">
+                                <div class="loading-terminal">
+                                    <div class="terminal-header">
+                                        <span>VISION AI SCREENING PIPELINE</span>
+                                        <span>EXECUTION IN PROGRESS</span>
+                                    </div>
+                                    <ul class="loading-steps">
+                                        <li>
+                                            <span class="step-indicator"></span>
+                                            <span>Optical Quality & Lighting Calibration</span>
+                                        </li>
+                                        <li>
+                                            <span class="step-indicator"></span>
+                                            <span>Multi-Scale Lesion & Texture Segmentation</span>
+                                        </li>
+                                        <li>
+                                            <span class="step-indicator"></span>
+                                            <span>Cross-Referencing Differential Taxonomy</span>
+                                        </li>
+                                        <li>
+                                            <span class="step-indicator"></span>
+                                            <span>Safety & Red Flag Symptom Evaluation</span>
+                                        </li>
+                                        <li>
+                                            <span class="step-indicator"></span>
+                                            <span>Synthesizing Tailored Skincare & OTC Regimen</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- CLINICAL RESULTS DOSSIER -->
+                            <div id="results-container">
+                                <!-- Dossier Header -->
+                                <div class="results-header-bar">
+                                    <div id="severity-badge-container"></div>
+                                    <div class="results-meta">
+                                        <span id="result-mode-badge" class="result-mode-pill">Vision AI: Online</span>
+                                        <span id="result-timestamp">Generated just now</span>
+                                    </div>
+                                </div>
+
+                                <!-- Visible Findings & Clinical Summary -->
+                                <div class="clinical-summary-card">
+                                    <h3 class="summary-title">Visible Findings & Optical Analysis</h3>
+                                    <p id="result-summary"></p>
+                                    <div id="result-tags"></div>
+                                </div>
+
+                                <!-- Screening Summary Dot Matrix -->
+                                <div class="screening-matrix-card">
+                                    <div class="matrix-title">Clinical Parameter Screening Matrix (0 to 5)</div>
+                                    <div id="screening-summary-grid"></div>
+                                </div>
+
+                                <!-- Ranked Possible Conditions Cards -->
+                                <h3 class="conditions-section-title">Differential Screening Considerations</h3>
+                                <div id="conditions-grid"></div>
+
+                                <!-- Dynamic Follow-Up Questionnaire -->
+                                <div id="followup-card">
+                                    <div class="quiz-title">Adaptive Follow-Up Questions</div>
+                                    <div class="quiz-sub">Answer these clinical context questions to refine confidence and triage:</div>
+                                    <div id="quiz-container"></div>
+                                    <button id="update-assessment-btn" class="btn btn-primary btn-sm" onclick="submitFollowUp()">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                                        Update Assessment
+                                    </button>
+                                    <div id="quiz-feedback"></div>
+                                </div>
+
+                                <!-- Care, Routine & Pharmacologic Tabs -->
+                                <div>
+                                    <div class="tabs-header" id="care-tabs-header">
+                                        <button class="tab-btn active" onclick="switchTab(event, 'tab-routine')">AM / PM Regimen</button>
+                                        <button class="tab-btn" onclick="switchTab(event, 'tab-otc')">OTC Actives & Guidance</button>
+                                        <button class="tab-btn" onclick="switchTab(event, 'tab-lifestyle')">Nutrition & Lifestyle</button>
+                                        <button class="tab-btn" onclick="switchTab(event, 'tab-avoid')">What to Avoid</button>
+                                    </div>
+
+                                    <!-- Tab 1: AM/PM Regimen -->
+                                    <div id="tab-routine" class="tab-content active">
+                                        <div class="routine-split-grid">
+                                            <div class="routine-column">
+                                                <div class="routine-column-title">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                                                    Morning Protocol
+                                                </div>
+                                                <div id="routine-morning"></div>
+                                            </div>
+
+                                            <div class="routine-column">
+                                                <div class="routine-column-title">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                                    Evening Protocol
+                                                </div>
+                                                <div id="routine-evening"></div>
+                                            </div>
+                                        </div>
+
+                                        <div style="margin-top:1.25rem;">
+                                            <div style="font-size:13px;font-weight:600;margin-bottom:0.5rem;color:var(--text-page);">General Skincare Recommendations:</div>
+                                            <ul id="list-skincare" style="list-style:disc;padding-left:1.25rem;font-size:13.5px;color:var(--text-page-muted);display:flex;flex-direction:column;gap:0.4rem;"></ul>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tab 2: OTC Actives -->
+                                    <div id="tab-otc" class="tab-content">
+                                        <p style="font-size:13px;color:var(--text-page-muted);margin-bottom:1.25rem;">
+                                            Click any active ingredient to review pharmacological properties, usage frequency, and discontinuation triggers:
+                                        </p>
+                                        <div id="container-otc"></div>
+                                    </div>
+
+                                    <!-- Tab 3: Lifestyle & Nutrition -->
+                                    <div id="tab-lifestyle" class="tab-content">
+                                        <ul id="list-lifestyle" style="list-style:disc;padding-left:1.25rem;font-size:13.5px;color:var(--text-page-muted);display:flex;flex-direction:column;gap:0.5rem;"></ul>
+                                    </div>
+
+                                    <!-- Tab 4: What to Avoid -->
+                                    <div id="tab-avoid" class="tab-content">
+                                        <ul id="list-avoid" style="list-style:disc;padding-left:1.25rem;font-size:13.5px;color:var(--text-page-muted);display:flex;flex-direction:column;gap:0.5rem;"></ul>
+                                    </div>
+                                </div>
+
+                                <!-- Red Flags Warning -->
+                                <div id="red-flags-card">
+                                    <div id="red-flags-content"></div>
+                                </div>
+
+                                <!-- When to see a doctor -->
+                                <div style="margin-top:1.75rem;padding:1.25rem;border-radius:14px;border:1px solid var(--border-page);background:rgba(0,0,0,0.015);">
+                                    <div style="font-size:13.5px;font-weight:700;color:var(--text-page);margin-bottom:0.35rem;">When to Schedule an In-Person Dermatologist Consult</div>
+                                    <p id="result-when-doctor" style="font-size:13.5px;color:var(--text-page-muted);line-height:1.55;"></p>
+                                </div>
+
+                                <!-- Medical Disclaimer -->
+                                <div id="result-disclaimer" class="medical-disclaimer-note"></div>
+
+                                <!-- SkinAI Conversational Dermatology Chatbot -->
+                                <div id="skinai-chatbot-card">
+                                    <div class="chatbot-header">
+                                        <div class="chatbot-title">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                            Ask SkinAI Assistant
+                                        </div>
+                                        <span class="chatbot-badge">GPT-Style Dermatology Q&amp;A</span>
+                                    </div>
+                                    <p style="font-size:12.5px;color:var(--text-page-muted);margin-bottom:0.85rem;">
+                                        Ask anything about your screening results, ingredient layering, triggers, or daily routine.
+                                    </p>
+                                    <div id="chatbot-suggestions" class="chatbot-suggestions"></div>
+                                    <div id="chatbot-messages" class="chatbot-messages">
+                                        <div class="chat-msg assistant">
+                                            <span class="chat-msg-role">SkinAI Assistant</span>
+                                            <div class="chat-msg-body">
+                                                I've reviewed your visual screening results. Ask me anything about the possible findings, how to layer the suggested ingredients, what triggers to avoid, or how to build your daily routine!
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <form class="chatbot-input-row" onsubmit="event.preventDefault(); sendChatMessage();">
+                                        <input id="chatbot-input" type="text" placeholder="Ask a follow-up question (e.g., Can I use niacinamide with salicylic acid?)..." autocomplete="off" />
+                                        <button id="chatbot-send-btn" type="submit" class="btn btn-primary btn-sm">Send</button>
+                                    </form>
+                                </div>
+
+                                <!-- Results Actions -->
+                                <div class="results-actions-bar">
+                                    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                                        <button class="btn btn-primary btn-sm" onclick="generateReport()">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                            Export PDF Clinical Dossier
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm" onclick="copyReport()">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                            Copy Summary
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm" onclick="saveToProgress()">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                                            Save to Progress Tracker
+                                        </button>
+                                    </div>
+
+                                    <button class="btn btn-secondary btn-sm" onclick="resetScreening()">
+                                        New Visual Screening
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ══════════════════════════════════════════════════
+                             VIEW 2: PROGRESS TRACKER TIMELINE
+                        ══════════════════════════════════════════════════ -->
+                        <div id="view-progress" class="view-section">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+                                <div>
+                                    <h3 style="font-family:var(--font-heading);font-size:1.6rem;color:var(--text-page);">Longitudinal Skin Health Progress</h3>
+                                    <p style="font-size:13.5px;color:var(--text-page-muted);">Track lesion changes, erythema reduction, and treatment efficacy over time.</p>
+                                </div>
+                                <div style="display:flex;gap:0.5rem;">
+                                    <button class="btn btn-secondary btn-sm" onclick="loadProgressTimeline()">Refresh Logs</button>
+                                    <button class="btn btn-secondary btn-sm" onclick="deleteAllProgress()" style="color:var(--accent-rose);">Clear All</button>
+                                </div>
+                            </div>
+
+                            <div id="progress-timeline"></div>
+                        </div>
+
+                        <!-- ══════════════════════════════════════════════════
+                             VIEW 3: BEFORE / AFTER COMPARISON SLIDER
+                        ══════════════════════════════════════════════════ -->
+                        <div id="view-compare" class="view-section">
+                            <div style="margin-bottom:1.75rem;">
+                                <h3 style="font-family:var(--font-heading);font-size:1.6rem;color:var(--text-page);">Differential Before & After Comparison</h3>
+                                <p style="font-size:13.5px;color:var(--text-page-muted);">Select or drag two photographs to examine healing progress side-by-side with interactive split-slider.</p>
+                            </div>
+
+                            <div class="compare-inputs-grid">
+                                <div class="compare-upload-card" onclick="document.getElementById('compare-before-input').click()">
+                                    <input type="file" id="compare-before-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="loadCompareImage('before', this)">
+                                    <div style="font-weight:600;font-size:14px;color:var(--text-page);margin-bottom:0.25rem;">Before Photo</div>
+                                    <div style="font-size:12px;color:var(--text-page-muted);">Initial baseline photograph</div>
+                                    <div id="compare-before-preview" class="compare-box-preview">
+                                        <span style="font-size:12px;color:var(--text-page-subtle);">Click to select baseline</span>
+                                    </div>
+                                </div>
+
+                                <div class="compare-upload-card" onclick="document.getElementById('compare-after-input').click()">
+                                    <input type="file" id="compare-after-input" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="loadCompareImage('after', this)">
+                                    <div style="font-weight:600;font-size:14px;color:var(--text-page);margin-bottom:0.25rem;">After Photo</div>
+                                    <div style="font-size:12px;color:var(--text-page-muted);">Follow-up / current photograph</div>
+                                    <div id="compare-after-preview" class="compare-box-preview">
+                                        <span style="font-size:12px;color:var(--text-page-subtle);">Click to select follow-up</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="comparison-viewer">
+                                <div id="compare-wrapper">
+                                    <img id="compare-before-img" alt="Before">
+                                    <div id="compare-after-img-wrap">
+                                        <img id="compare-after-img" alt="After">
+                                    </div>
+                                    <div id="compare-slider">
+                                        <div class="slider-handle">↔</div>
+                                    </div>
+                                </div>
+                                <div style="text-align:center;margin-top:0.85rem;font-size:12px;color:var(--text-page-subtle);">
+                                    Drag the slider handle to inspect healing differential
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ══════════════════════════════════════════════════
+                             VIEW 4: CLINICAL ETHICS & PRIVACY ARCHITECTURE
+                        ══════════════════════════════════════════════════ -->
+                        <div id="view-privacy" class="view-section">
+                            <div style="margin-bottom:1.75rem;">
+                                <h3 style="font-family:var(--font-heading);font-size:1.6rem;color:var(--text-page);">Clinical Ethics & Responsible AI Architecture</h3>
+                                <p style="font-size:13.5px;color:var(--text-page-muted);">Built in alignment with dermatological triage safety standards and strict user privacy.</p>
+                            </div>
+
+                            <div style="display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));">
+                                <div style="padding:1.4rem;border-radius:14px;border:1px solid var(--border-page);background:rgba(0,0,0,0.015);">
+                                    <div style="font-weight:700;font-size:14px;color:var(--text-page);margin-bottom:0.5rem;">Zero Ephemeral Retention</div>
+                                    <p style="font-size:13px;color:var(--text-page-muted);line-height:1.55;">
+                                        Uploaded photographs are processed in-memory for visual inference and never stored permanently on remote servers without explicit user confirmation.
+                                    </p>
+                                </div>
+
+                                <div style="padding:1.4rem;border-radius:14px;border:1px solid var(--border-page);background:rgba(0,0,0,0.015);">
+                                    <div style="font-weight:700;font-size:14px;color:var(--text-page);margin-bottom:0.5rem;">Non-Diagnostic Screening Boundary</div>
+                                    <p style="font-size:13px;color:var(--text-page-muted);line-height:1.55;">
+                                        SkinAI operates strictly as an educational triage tool. It never claims diagnostic certainty and always surfaces clinical limitations, visible findings, and doctor referral criteria.
+                                    </p>
+                                </div>
+
+                                <div style="padding:1.4rem;border-radius:14px;border:1px solid var(--border-page);background:rgba(0,0,0,0.015);">
+                                    <div style="font-weight:700;font-size:14px;color:var(--text-page);margin-bottom:0.5rem;">Safety Alarms & Red Flags</div>
+                                    <p style="font-size:13px;color:var(--text-page-muted);line-height:1.55;">
+                                        Urgent presentations—including suspected melanoma ABCD patterns, severe cellulitis, and mucosal involvement—trigger immediate high-priority emergency advisory banners.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             SECTION 1: "HOW SKINAI WORKS" BENTO GRID (FORGE NIGHT THEME)
+        ───────────────────────────────────────────────────────────── -->
+        <section id="how-it-works">
+            <div class="dashed-divider"></div>
+
+            <div class="container-page">
+                <!-- Clinical Advisory Marquee -->
+                <div class="marquee-section">
+                    <p class="marquee-sub">Validated alongside clinical screening frameworks & research protocols</p>
+                    <div class="marquee-container">
+                        <span class="marquee-badge">Fernvale Health</span>
+                        <span class="marquee-badge">Tidewell Derm</span>
+                        <span class="marquee-badge">BioDerm Clinical</span>
+                        <span class="marquee-badge">Helix Diagnostics</span>
+                        <span class="marquee-badge">St. Jude Research</span>
+                    </div>
+                </div>
+
+                <h2 class="bento-headline">
+                    Every lesion, texture, and change tells part of the story. SkinAI is the reader that sees all of it.
+                </h2>
+
+                <div class="bento-grid-4">
+                    <!-- Bento Card 1 -->
+                    <div class="bento-card">
+                        <div>
+                            <div class="bento-card-header">
+                                <span class="bento-index">01 / MORPHOLOGY</span>
+                                <span class="bento-telemetry-tag">FEATURE EXTRACTION</span>
+                            </div>
+                            <h3 class="bento-title" style="margin-top:1.25rem;">Maps visible findings, end to end</h3>
+                            <p class="bento-desc">
+                                Dissects erythema distribution, follicular papules, closed comedones, micaceous scaling, and edge regularity with sub-millimeter optical awareness.
+                            </p>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                            <span class="bento-telemetry-tag">Erythema Detection</span>
+                            <span class="bento-telemetry-tag">Follicular Density</span>
+                            <span class="bento-telemetry-tag">Pigmentation Symmetry</span>
+                        </div>
+                    </div>
+
+                    <!-- Bento Card 2 -->
+                    <div class="bento-card">
+                        <div>
+                            <div class="bento-card-header">
+                                <span class="bento-index">02 / CALIBRATION</span>
+                                <span class="bento-telemetry-tag">QUALITY TRIAGE</span>
+                            </div>
+                            <h3 class="bento-title" style="margin-top:1.25rem;">Turns visual noise into clinical signal</h3>
+                            <p class="bento-desc">
+                                Rejects blur, glare, and poor focal depth before inference. Correlates multi-angle close-ups and wide perspectives to eliminate false-positive lighting artifacts.
+                            </p>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                            <span class="bento-telemetry-tag">Optical Gate</span>
+                            <span class="bento-telemetry-tag">Multi-Angle Fusion</span>
+                            <span class="bento-telemetry-tag">Dynamic Lighting Check</span>
+                        </div>
+                    </div>
+
+                    <!-- Bento Card 3 -->
+                    <div class="bento-card">
+                        <div>
+                            <div class="bento-card-header">
+                                <span class="bento-index">03 / INFERENCE</span>
+                                <span class="bento-telemetry-tag">DIFFERENTIAL RANKING</span>
+                            </div>
+                            <h3 class="bento-title" style="margin-top:1.25rem;">Ranks what matters next</h3>
+                            <p class="bento-desc">
+                                Returns calibrated differential diagnoses, explainable evidence checklists, dual AM/PM barrier routines, and pharmacological active ingredient guidance.
+                            </p>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                            <span class="bento-telemetry-tag">Confidence Metrics</span>
+                            <span class="bento-telemetry-tag">Pydantic Schema</span>
+                            <span class="bento-telemetry-tag">AM/PM Formulations</span>
+                        </div>
+                    </div>
+
+                    <!-- Bento Card 4 -->
+                    <div class="bento-card">
+                        <div>
+                            <div class="bento-card-header">
+                                <span class="bento-index">04 / CONTINUITY</span>
+                                <span class="bento-telemetry-tag">LONGITUDINAL TRACKING</span>
+                            </div>
+                            <h3 class="bento-title" style="margin-top:1.25rem;">Proves what works, week after week</h3>
+                            <p class="bento-desc">
+                                Builds local privacy-preserving progress records. Interactive split-sliders allow objective before-and-after monitoring of treatment efficacy.
+                            </p>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                            <span class="bento-telemetry-tag">Differential Slider</span>
+                            <span class="bento-telemetry-tag">Progress Logs</span>
+                            <span class="bento-telemetry-tag">Dossier PDF Export</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             SECTION 2: CLINICAL EDITORIAL QUOTE (FORGE SECTION 8)
+        ───────────────────────────────────────────────────────────── -->
+        <section class="quote-section">
+            <div class="container-page">
+                <blockquote class="editorial-quote">
+                    “The best clinical outcomes happen when visual screening is early, explainable, and accessible. SkinAI bridges the critical gap between observation and timely medical consult.”
+                </blockquote>
+                <div class="quote-author">
+                    Dr. Clara Vance — Clinical Dermatology Research Advisory
+                </div>
+            </div>
+        </section>
+
+        <!-- ─────────────────────────────────────────────────────────────
+             SECTION 3: CALL TO ACTION (FORGE SECTION 9)
+        ───────────────────────────────────────────────────────────── -->
+        <section class="cta-section">
+            <div class="container-page">
+                <h2 class="cta-title">
+                    Give skin health<br>
+                    <em>a steady hand.</em>
+                </h2>
+                <p class="cta-desc">
+                    Upload skin concern photographs to receive an instant, multi-perspective differential screening dossier.
+                </p>
+                <div style="display:flex;justify-content:center;gap:0.85rem;flex-wrap:wrap;">
+                    <a href="#workstation" class="btn btn-primary" onclick="scrollToScreening()">
+                        Start Visual Screening
+                    </a>
+                    <button class="btn btn-secondary" onclick="document.getElementById('open-settings').click()">
+                        Configure Vision Key
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         FOOTER (FORGE NIGHT DASHED FOOTER)
+    ───────────────────────────────────────────────────────────── -->
+    <footer id="site-footer">
+        <div class="container-page">
+            <div class="footer-grid">
+                <div class="footer-brand-col">
+                    <a href="#hero" class="brand-link" style="padding-left:0;">
+                        <svg viewBox="-4 -12 264 256" class="brand-svg" fill="currentColor">
+                            <path d="M30 3h222l-47 47H5c2-20 12-38 25-47Z"></path>
+                            <path d="M40 75h80l45 45H85L40 75Z"></path>
+                            <path d="M5 78l58 57v93L5 170V78Z"></path>
+                        </svg>
+                        <span class="brand-text">SkinAI</span>
+                    </a>
+                    <p class="footer-tagline">
+                        The autonomous visual screening assistant for skin health.
+                    </p>
+                    <div class="footer-status-pill">
+                        <span class="live-dot"></span>
+                        <span>All Vision Systems Operational</span>
+                    </div>
+                </div>
+
+                <div class="footer-links-grid">
+                    <div>
+                        <h4 class="footer-col-title">Capabilities</h4>
+                        <ul class="footer-col-links">
+                            <li><button onclick="showView('screening'); scrollToScreening();">Visual Screening</button></li>
+                            <li><button onclick="showView('progress'); scrollToScreening();">Progress Tracker</button></li>
+                            <li><button onclick="showView('compare'); scrollToScreening();">Before / After Slider</button></li>
+                            <li><button onclick="loadSample('acne'); scrollToScreening();">Case Studies</button></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 class="footer-col-title">Standards</h4>
+                        <ul class="footer-col-links">
+                            <li><button onclick="showView('privacy'); scrollToScreening();">Clinical Ethics</button></li>
+                            <li><button onclick="showView('privacy'); scrollToScreening();">Zero Retention</button></li>
+                            <li><button onclick="showView('privacy'); scrollToScreening();">Triage Boundaries</button></li>
+                            <li><a href="/api/health" target="_blank">API Status</a></li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 class="footer-col-title">Configuration</h4>
+                        <ul class="footer-col-links">
+                            <li><button onclick="document.getElementById('open-settings').click()">API Key Settings</button></li>
+                            <li><button onclick="document.getElementById('theme-toggle').click()">Toggle Dark Theme</button></li>
+                            <li><a href="#hero">Back to Top</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom-bar">
+                <div>© 2026 SkinAI Screening Systems. Educational & Triage Platform.</div>
+                <div>Not a medical diagnostic device. Consult a dermatologist for diagnosis.</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         SETTINGS MODAL DIALOG
+    ───────────────────────────────────────────────────────────── -->
+    <div id="settings-modal">
+        <div class="modal-box">
+            <h3 class="modal-title">Vision Model Settings</h3>
+            <p class="modal-desc">
+                Optionally supply a custom OpenAI API Key. When unset, the server environment key or the comprehensive demo engine will be used.
+            </p>
+            <input type="password" id="custom-api-key" class="modal-input" placeholder="sk-proj-...">
+            <div class="modal-actions">
+                <button class="btn btn-secondary btn-sm" onclick="clearApiKey()">Clear</button>
+                <button class="btn btn-secondary btn-sm" onclick="closeSettings()">Cancel</button>
+                <button class="btn btn-primary btn-sm" onclick="saveSettings()">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─────────────────────────────────────────────────────────────
+         FULL CLIENT-SIDE JAVASCRIPT APPLICATION LOGIC
+    ───────────────────────────────────────────────────────────── -->
+    <script>
+    /* ──────────────────────────────────────────────────────
+       STATE MANAGEMENT
+    ────────────────────────────────────────────────────── */
+    let selectedFiles = [];         // Array of File objects
+    let analysisResultData = null;  // Last analysis result
+    let customApiKey = localStorage.getItem('skinai_api_key') || '';
+    let quizAnswers = {};           // { questionIndex: { question, answer } }
+    let compareImages = { before: null, after: null };
+
+    function scrollToScreening() {
+        const el = document.getElementById('workstation');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ──────────────────────────────────────────────────────
+       VIEW NAVIGATION
+    ────────────────────────────────────────────────────── */
+    function showView(name) {
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.ws-tab-btn').forEach(b => b.classList.remove('active'));
+
+        const targetView = document.getElementById('view-' + name);
+        if (targetView) targetView.classList.add('active');
+
+        const navBtn = document.getElementById('nav-' + name);
+        if (navBtn) navBtn.classList.add('active');
+
+        // Sync workstation tab buttons
+        document.querySelectorAll('.ws-tab-btn').forEach(btn => {
+            if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(name)) {
+                btn.classList.add('active');
+            }
+        });
+
+        if (name === 'progress') loadProgressTimeline();
+    }
+
+    /* ──────────────────────────────────────────────────────
+       HEALTH CHECK & TELEMETRY
+    ────────────────────────────────────────────────────── */
+    async function checkHealth() {
+        try {
+            const res = await fetch('/api/health');
+            const data = await res.json();
+            const badge = document.getElementById('api-status-text');
+            if (badge) {
+                badge.textContent = data.mode === 'live_openai' 
+                    ? 'Clinical Vision AI · OpenAI Live' 
+                    : 'Clinical Vision AI · Demo Engine';
+            }
+        } catch(e) {
+            const badge = document.getElementById('api-status-text');
+            if (badge) badge.textContent = 'Clinical Vision AI · Offline';
+        }
+    }
+    checkHealth();
+
+    /* ──────────────────────────────────────────────────────
+       SETTINGS MODAL
+    ────────────────────────────────────────────────────── */
+    const openSettingsBtn = document.getElementById('open-settings');
+    if (openSettingsBtn) {
+        openSettingsBtn.onclick = () => {
+            document.getElementById('custom-api-key').value = customApiKey;
+            document.getElementById('settings-modal').classList.add('open');
+        };
+    }
+
+    function closeSettings() { 
+        document.getElementById('settings-modal').classList.remove('open'); 
+    }
+
+    function saveSettings() {
+        customApiKey = document.getElementById('custom-api-key').value.trim();
+        localStorage.setItem('skinai_api_key', customApiKey);
+        closeSettings();
+        checkHealth();
+        showToast('API key configuration saved', 'success');
+    }
+
+    function clearApiKey() {
+        customApiKey = '';
+        localStorage.removeItem('skinai_api_key');
+        document.getElementById('custom-api-key').value = '';
+        showToast('Custom API key removed', 'success');
+    }
+
+    document.getElementById('settings-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeSettings();
+    });
+
+    /* ──────────────────────────────────────────────────────
+       THEME TOGGLE
+    ────────────────────────────────────────────────────── */
+    document.getElementById('theme-toggle').onclick = () => {
+        document.body.classList.toggle('dark-theme');
+    };
+
+    /* ──────────────────────────────────────────────────────
+       PATIENT CONCERN INPUT
+    ────────────────────────────────────────────────────── */
+    const concernTextarea = document.getElementById('patient-concern');
+    const concernCharCount = document.getElementById('concern-char-count');
+    concernTextarea.addEventListener('input', () => {
+        const len = concernTextarea.value.length;
+        concernCharCount.textContent = `${len} / 1000`;
+        concernCharCount.className = 'concern-char-count' + (len > 850 ? ' warn' : '') + (len >= 1000 ? ' limit' : '');
+    });
+
+    function appendConcernTip(tip) {
+        const cur = concernTextarea.value;
+        const sep = cur.length > 0 && !cur.endsWith(', ') && !cur.endsWith(' ') ? ', ' : '';
+        concernTextarea.value = cur + sep + tip;
+        concernTextarea.dispatchEvent(new Event('input'));
+        concernTextarea.focus();
+    }
+
+    /* ──────────────────────────────────────────────────────
+       FILE UPLOAD & DRAG/DROP
+    ────────────────────────────────────────────────────── */
+    const dropzone = document.getElementById('dropzone');
+    const imageInput = document.getElementById('image-input');
+    const analyzeBtn = document.getElementById('analyze-btn');
+
+    document.getElementById('browse-btn').onclick = (e) => {
+        e.stopPropagation();
+        imageInput.click();
+    };
+
+    dropzone.onclick = () => {
+        imageInput.click();
+    };
+
+    imageInput.onchange = () => {
+        if (imageInput.files && imageInput.files.length > 0) {
+            addFiles(Array.from(imageInput.files));
+            imageInput.value = '';
+        }
+    };
+
+    dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('drag-over'); };
+    dropzone.ondragleave = () => dropzone.classList.remove('drag-over');
+    dropzone.ondrop = (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-over');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            addFiles(Array.from(e.dataTransfer.files));
+        }
+    };
+
+    function addFiles(files) {
+        const MAX = 5;
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+
+        files.forEach(file => {
+            if (selectedFiles.length >= MAX) {
+                showToast(`Maximum ${MAX} images allowed`, 'warning');
+                return;
+            }
+            if (!validTypes.includes(file.type)) {
+                showToast(`${file.name}: Invalid format. Use JPEG, PNG, or WebP.`, 'error');
+                return;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                showToast(`${file.name}: File exceeds 10 MB limit.`, 'error');
+                return;
+            }
+            selectedFiles.push(file);
+        });
+
+        renderThumbnails();
+        analyzeBtn.disabled = selectedFiles.length === 0;
+    }
+
+    function removeFile(idx) {
+        selectedFiles.splice(idx, 1);
+        renderThumbnails();
+        analyzeBtn.disabled = selectedFiles.length === 0;
+    }
+
+    const ANGLE_LABELS = ['Close-up', 'Wide view', 'Left angle', 'Right angle', 'Diff lighting'];
+
+    function renderThumbnails() {
+        const grid = document.getElementById('multi-thumb-grid');
+        if (selectedFiles.length === 0) {
+            grid.style.display = 'none';
+            grid.innerHTML = '';
+            return;
+        }
+        grid.style.display = 'grid';
+        grid.innerHTML = '';
+
+        selectedFiles.forEach((file, idx) => {
+            const url = URL.createObjectURL(file);
+            const item = document.createElement('div');
+            item.className = 'thumb-item';
+            item.innerHTML = `
+                <img src="${url}" alt="Photo ${idx+1}">
+                <button class="thumb-remove" onclick="removeFile(${idx}); event.stopPropagation();" title="Remove">✕</button>
+                <div class="thumb-label">${ANGLE_LABELS[idx] || `Photo ${idx+1}`}</div>
+            `;
+            grid.appendChild(item);
+        });
+
+        if (selectedFiles.length < 5) {
+            const addBtn = document.createElement('div');
+            addBtn.className = 'thumb-add';
+            addBtn.innerHTML = `
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="addFiles(Array.from(this.files)); this.value='';">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add angle</span>
+            `;
+            grid.appendChild(addBtn);
+        }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       SAMPLE CASE LOADER
+    ────────────────────────────────────────────────────── */
+    async function loadSample(sampleType) {
+        try {
+            const path = `/static/samples/${sampleType}.svg`;
+            const res = await fetch(path);
+            const blob = await res.blob();
+            const file = new File([blob], `${sampleType}_sample.svg`, { type: 'image/svg+xml' });
+            selectedFiles = [file];
+            renderThumbnails();
+            analyzeBtn.disabled = false;
+            showToast(`Clinical sample "${sampleType}" loaded`, 'success');
+            scrollToScreening();
+        } catch(e) {
+            showToast('Could not load sample image', 'error');
+        }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       ANALYSIS INFERENCE WORKFLOW
+    ────────────────────────────────────────────────────── */
+    analyzeBtn.onclick = async () => {
+        if (selectedFiles.length === 0) return;
+        startAnalysis();
+    };
+
+    async function startAnalysis(ignoreQuality = false) {
+        document.getElementById('upload-card').style.display = 'none';
+        document.getElementById('quality-screen').style.display = 'none';
+        document.getElementById('loading-screen').style.display = 'block';
+        document.getElementById('results-container').style.display = 'none';
+        scrollToScreening();
+
+        const stepEls = document.querySelectorAll('.loading-steps li');
+        let currentStep = 0;
+        stepEls.forEach(s => { s.className = ''; });
+
+        const stepInterval = setInterval(() => {
+            if (currentStep > 0 && stepEls[currentStep - 1]) {
+                stepEls[currentStep - 1].className = 'done';
+            }
+            if (currentStep < stepEls.length) {
+                stepEls[currentStep].className = 'active';
+                currentStep++;
+            }
+        }, 850);
+
+        const formData = new FormData();
+        selectedFiles.forEach(f => formData.append('files', f));
+        const patientNote = document.getElementById('patient-concern').value.trim();
+        if (patientNote) formData.append('user_description', patientNote);
+
+        const headers = {};
+        if (customApiKey) headers['X-OpenAI-Api-Key'] = customApiKey;
+
+        try {
+            const endpoint = selectedFiles.length > 1 ? '/analyze-multi' : '/analyze';
+
+            const singleFormData = new FormData();
+            if (selectedFiles.length === 1) {
+                singleFormData.append('file', selectedFiles[0]);
+                if (patientNote) singleFormData.append('user_description', patientNote);
+            }
+
+            const res = await fetch(
+                endpoint,
+                { method: 'POST', headers, body: selectedFiles.length > 1 ? formData : singleFormData }
+            );
+
+            const resData = await res.json();
+
+            if (!res.ok || !resData.success) {
+                throw new Error(resData.detail || 'Visual analysis request failed.');
+            }
+
+            clearInterval(stepInterval);
+            stepEls.forEach(s => s.className = 'done');
+
+            analysisResultData = resData.data;
+
+            if (!ignoreQuality && analysisResultData.image_quality && !analysisResultData.image_quality.adequate) {
+                document.getElementById('loading-screen').style.display = 'none';
+                showQualityCheck(analysisResultData.image_quality);
+                return;
+            }
+
+            await new Promise(r => setTimeout(r, 400));
+            document.getElementById('loading-screen').style.display = 'none';
+            renderResults(analysisResultData);
+
+        } catch(err) {
+            clearInterval(stepInterval);
+            document.getElementById('loading-screen').style.display = 'none';
+            document.getElementById('upload-card').style.display = 'block';
+            showToast('Analysis error: ' + err.message, 'error');
+        }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       QUALITY CHECK GATE
+    ────────────────────────────────────────────────────── */
+    function showQualityCheck(qualityData) {
+        const screen = document.getElementById('quality-screen');
+        const issuesList = document.getElementById('quality-issues-list');
+        const tipsGrid = document.getElementById('retake-tips-grid');
+
+        const issues = qualityData.issues || [];
+        const tips = qualityData.retake_tips && qualityData.retake_tips.length > 0
+            ? qualityData.retake_tips
+            : [
+                'Ensure even, diffuse natural lighting',
+                'Clean camera lens thoroughly',
+                'Disable beauty or smoothing filters',
+                'Lock focus directly on the lesion center',
+                'Maintain steady distance (15–25 cm)'
+            ];
+
+        issuesList.innerHTML = issues.map(issue => `
+            <li>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span>${issue}</span>
+            </li>
+        `).join('');
+
+        tipsGrid.innerHTML = tips.map(tip => `
+            <div class="retake-tip">
+                <span class="retake-tip-icon">✓</span>
+                <span>${tip}</span>
+            </div>
+        `).join('');
+
+        screen.style.display = 'block';
+    }
+
+    function retakePhoto() {
+        document.getElementById('quality-screen').style.display = 'none';
+        document.getElementById('upload-card').style.display = 'block';
+        selectedFiles = [];
+        renderThumbnails();
+        analyzeBtn.disabled = true;
+    }
+
+    function proceedAnyway() {
+        document.getElementById('quality-screen').style.display = 'none';
+        if (analysisResultData) {
+            renderResults(analysisResultData);
+        } else {
+            startAnalysis(true);
+        }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       RENDER CLINICAL RESULTS
+    ────────────────────────────────────────────────────── */
+    function renderResults(data) {
+        document.getElementById('results-container').style.display = 'block';
+        quizAnswers = {};
+
+        // Timestamp & Mode
+        document.getElementById('result-timestamp').textContent = 'Screened: ' + new Date().toLocaleTimeString();
+        const modeBadge = document.getElementById('result-mode-badge');
+        if (data.mode && data.mode.startsWith('live')) {
+            modeBadge.textContent = 'Vision AI: Gemini Live';
+            modeBadge.style.color = 'var(--healthy)';
+            modeBadge.style.borderColor = 'rgba(106, 166, 122, 0.3)';
+        } else {
+            modeBadge.textContent = 'Vision AI: Demo Engine';
+        }
+
+        // Reset & populate chatbot suggestions for this condition
+        initChatbotForAnalysis(data);
+
+        // Severity Badge
+        const badgeMap = {
+            routine: { cls: 'severity-routine', icon: '●', label: data.severity_title || 'Routine Skincare Protocol' },
+            consult_recommended: { cls: 'severity-consult', icon: '⚠', label: data.severity_title || 'Dermatology Consult Suggested' },
+            urgent: { cls: 'severity-urgent', icon: '🚨', label: data.severity_title || 'Urgent Medical Attention Advised' }
+        };
+        const badgeInfo = badgeMap[data.severity_level] || badgeMap.routine;
+        document.getElementById('severity-badge-container').innerHTML = `
+            <div class="severity-pill ${badgeInfo.cls}">${badgeInfo.icon} ${badgeInfo.label}</div>
+        `;
+
+        // Summary & Visible Findings
+        document.getElementById('result-summary').textContent = data.skin_analysis || data.summary || '';
+        document.getElementById('result-tags').innerHTML = (data.visible_findings || [])
+            .map(f => `<span class="tag-chip">${f}</span>`).join('');
+
+        // Possible Conditions
+        renderConditions(data.possible_conditions || []);
+
+        // Screening Summary
+        renderScreeningSummary(data.screening_summary || {});
+
+        // Red Flags
+        renderRedFlags(data.red_flags || [], data.severity_level);
+
+        // Skincare Routine
+        renderSkincareRoutine(data.skincare_routine || {});
+        document.getElementById('list-skincare').innerHTML = (data.skincare_recommendations || [])
+            .map(item => `<li>${item}</li>`).join('');
+
+        // OTC Ingredients
+        document.getElementById('container-otc').innerHTML = (data.otc_ingredients || [])
+            .map((item, i) => renderOTCCard(item, i)).join('');
+
+        // Lifestyle & Avoid
+        document.getElementById('list-lifestyle').innerHTML = (data.nutrition_lifestyle || [])
+            .map(item => `<li>${item}</li>`).join('');
+        document.getElementById('list-avoid').innerHTML = (data.things_to_avoid || [])
+            .map(item => `<li>${item}</li>`).join('');
+
+        // When to See Doctor
+        document.getElementById('result-when-doctor').textContent = data.when_to_see_doctor || 'Consult a dermatologist if lesions expand, bleed, or cause pain.';
+
+        // Follow-Up Questions
+        renderFollowUpQuestions(data.follow_up_questions || []);
+
+        // Disclaimer
+        document.getElementById('result-disclaimer').textContent = data.disclaimer ||
+            'This AI analysis is for preliminary informational purposes only and is not a medical diagnosis.';
+
+        // Animate progress bars and dot bars
+        setTimeout(() => {
+            document.querySelectorAll('.progress-bar-fill').forEach(el => {
+                el.style.width = el.dataset.width + '%';
+            });
+            document.querySelectorAll('.dot[data-filled="true"]').forEach(dot => {
+                dot.classList.add('filled');
+            });
+        }, 150);
+
+        document.getElementById('results-container').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    /* ──────────────────────────────────────────────────────
+       SKINAI CONVERSATIONAL CHATBOT
+    ────────────────────────────────────────────────────── */
+    let chatHistory = [];
+
+    function initChatbotForAnalysis(data) {
+        chatHistory = [];
+        const msgBox = document.getElementById('chatbot-messages');
+        const sugBox = document.getElementById('chatbot-suggestions');
+        if (!msgBox || !sugBox) return;
+
+        const topCond = (data.possible_conditions && data.possible_conditions[0])
+            ? data.possible_conditions[0].name
+            : 'these visible findings';
+
+        msgBox.innerHTML = `
+            <div class="chat-msg assistant">
+                <span class="chat-msg-role">SkinAI Assistant</span>
+                <div class="chat-msg-body">
+                    I've reviewed your screening results (including <strong>${escapeHtml(topCond)}</strong>). Ask me anything about your routine, ingredient interactions, lifestyle triggers, or next steps!
+                </div>
+            </div>
+        `;
+
+        const suggestions = [
+            `Explain ${topCond} in detail`,
+            'How should I layer my morning & evening routine?',
+            'Which ingredients should I avoid mixing?',
+            'What lifestyle or diet changes help most?'
+        ];
+        sugBox.innerHTML = suggestions.map(q =>
+            `<button type="button" class="chat-suggestion-chip" onclick="askSuggestedPrompt(this.textContent)">${escapeHtml(q)}</button>`
+        ).join('');
+    }
+
+    function askSuggestedPrompt(text) {
+        const input = document.getElementById('chatbot-input');
+        if (input) {
+            input.value = text;
+            sendChatMessage();
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderChatMarkdown(md) {
+        let html = escapeHtml(md);
+        html = html.replace(/^### (.+)$/gm, '<h4>$1</h4>');
+        html = html.replace(/^## (.+)$/gm, '<h3>$1</h3>');
+        html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+        html = html.replace(/^(?:[-*] )(.+)$/gm, '<li>$1</li>');
+        html = html.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+        html = html.replace(/\n{2,}/g, '</p><p>');
+        html = html.replace(/\n/g, '<br>');
+        return `<p>${html}</p>`;
+    }
+
+    async function sendChatMessage() {
+        const input = document.getElementById('chatbot-input');
+        const sendBtn = document.getElementById('chatbot-send-btn');
+        const msgBox = document.getElementById('chatbot-messages');
+        if (!input || !msgBox) return;
+
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = '';
+        input.disabled = true;
+        if (sendBtn) sendBtn.disabled = true;
+
+        msgBox.insertAdjacentHTML('beforeend', `
+            <div class="chat-msg user">
+                <span class="chat-msg-role">You</span>
+                <div class="chat-msg-body">${escapeHtml(text)}</div>
+            </div>
+        `);
+
+        const loadingId = 'chat-loading-' + Date.now();
+        msgBox.insertAdjacentHTML('beforeend', `
+            <div id="${loadingId}" class="chat-msg assistant">
+                <span class="chat-msg-role">SkinAI Assistant</span>
+                <div class="chat-msg-body">Thinking...</div>
+            </div>
+        `);
+        msgBox.scrollTop = msgBox.scrollHeight;
+
+        try {
+            const headers = { 'Content-Type': 'application/json' };
+            const userKey = localStorage.getItem('skinai_api_key');
+            if (userKey) headers['X-OpenAI-Api-Key'] = userKey;
+
+            const res = await fetch('/chat', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    message: text,
+                    context: analysisResultData || {},
+                    history: chatHistory
+                })
+            });
+            const data = await res.json();
+            const reply = data.reply || data.detail || 'Sorry, I could not generate a response.';
+
+            chatHistory.push({ role: 'user', text });
+            chatHistory.push({ role: 'model', text: reply });
+
+            const loadEl = document.getElementById(loadingId);
+            if (loadEl) {
+                loadEl.querySelector('.chat-msg-body').innerHTML = renderChatMarkdown(reply);
+            }
+        } catch (err) {
+            const loadEl = document.getElementById(loadingId);
+            if (loadEl) {
+                loadEl.querySelector('.chat-msg-body').textContent = 'Network error. Please try again.';
+            }
+        } finally {
+            input.disabled = false;
+            if (sendBtn) sendBtn.disabled = false;
+            input.focus();
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+    }
+
+    function renderConditions(conditions) {
+        const grid = document.getElementById('conditions-grid');
+        grid.innerHTML = conditions.slice(0, 3).map(c => {
+            const confClass = { Higher: 'conf-higher', Moderate: 'conf-moderate', Low: 'conf-low' }[c.confidence] || 'conf-low';
+            const evidenceItems = (c.visible_evidence || []).map(e => `<li>${e}</li>`).join('');
+            return `
+                <div class="condition-card">
+                    <div class="condition-header">
+                        <span class="condition-name">${c.name}</span>
+                        <span class="conf-badge ${confClass}">${c.confidence} Confidence</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" data-width="${c.confidence_score || 30}" style="width:0"></div>
+                    </div>
+                    <div>
+                        <p style="font-size:0.75rem;font-family:var(--font-mono);text-transform:uppercase;color:var(--text-page-subtle);margin-bottom:4px;letter-spacing:0.06em;">Why this may fit</p>
+                        <p style="font-size:0.87rem;color:var(--text-page);line-height:1.5;">${c.why_it_may_fit}</p>
+                    </div>
+                    ${evidenceItems ? `
+                    <div>
+                        <p style="font-size:0.75rem;font-family:var(--font-mono);text-transform:uppercase;color:var(--text-page-subtle);margin-bottom:4px;letter-spacing:0.06em;">Visible Evidence</p>
+                        <ul class="evidence-list">${evidenceItems}</ul>
+                    </div>` : ''}
+                    ${c.alternative ? `
+                    <div style="padding:8px 10px;background:rgba(0,0,0,0.03);border-radius:8px;border:1px solid var(--border-page);">
+                        <p style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-page-subtle);text-transform:uppercase;margin-bottom:2px;">Differential Consideration</p>
+                        <p style="font-size:0.83rem;color:var(--text-page-muted);">${c.alternative}</p>
+                    </div>` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderScreeningSummary(summary) {
+        const fields = [
+            { key: 'redness',       label: 'Erythema (Redness)' },
+            { key: 'inflammation',  label: 'Inflammation' },
+            { key: 'dryness',       label: 'Barrier Dryness' },
+            { key: 'visible_bumps', label: 'Visible Bumps' },
+            { key: 'pigmentation',  label: 'Pigmentation' }
+        ];
+        const grid = document.getElementById('screening-summary-grid');
+        grid.innerHTML = fields.map(f => {
+            const score = Math.max(0, Math.min(5, parseInt(summary[f.key] || 0)));
+            const dots = Array.from({ length: 5 }, (_, i) =>
+                `<div class="dot" data-filled="${i < score ? 'true' : 'false'}"></div>`
+            ).join('');
+            return `
+                <div class="summary-row">
+                    <span class="summary-label">${f.label}</span>
+                    <div class="dot-bar">${dots}</div>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-page-subtle);">${score}/5</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderRedFlags(flags, severity) {
+        const card = document.getElementById('red-flags-card');
+        const content = document.getElementById('red-flags-content');
+
+        if (!flags || flags.length === 0) {
+            if (severity === 'urgent') {
+                card.style.display = 'block';
+                content.innerHTML = `<div class="red-flag-card"><p style="font-weight:700;color:var(--accent-rose);margin-bottom:4px;">🚨 URGENT MEDICAL CARE ADVISED</p><p style="font-size:0.88rem;color:var(--text-page);">Visible presentation warrants prompt clinical evaluation by a medical professional.</p></div>`;
+            } else {
+                card.style.display = 'none';
+            }
+            return;
+        }
+
+        card.style.display = 'block';
+        const hasEmergency = flags.some(f => f.urgency === 'emergency');
+
+        let html = '';
+        if (hasEmergency) {
+            html += `<div class="red-flag-card"><p style="font-weight:700;color:var(--accent-rose);font-size:0.95rem;margin-bottom:6px;">🚨 Emergency Triage Warning</p><p style="font-size:0.88rem;color:var(--text-page);margin-bottom:6px;">Seek emergency medical evaluation promptly if experiencing:</p>`;
+            flags.filter(f => f.urgency === 'emergency').forEach(f => {
+                html += `<p style="font-size:0.88rem;color:var(--accent-rose);font-weight:600;">• ${f.flag}</p>`;
+            });
+            html += `</div>`;
+        }
+
+        flags.filter(f => f.urgency !== 'emergency').forEach(f => {
+            html += `<div class="red-flag-card ${f.urgency === 'urgent' ? '' : 'consult'}">
+                <p style="font-size:0.85rem;color:${f.urgency==='urgent'?'var(--accent-rose)':'var(--accent-amber)'};font-weight:600;">
+                    ${f.urgency === 'urgent' ? '⚠ Urgent Evaluation Advised' : 'ℹ Clinical Evaluation Recommended'}
+                </p>
+                <p style="font-size:0.85rem;color:var(--text-page);margin-top:3px;">${f.flag}</p>
+            </div>`;
+        });
+
+        content.innerHTML = html;
+    }
+
+    function renderSkincareRoutine(routine) {
+        function renderSteps(steps, containerId) {
+            const el = document.getElementById(containerId);
+            if (!steps || steps.length === 0) {
+                el.innerHTML = '<p style="color:var(--text-page-subtle);font-size:0.85rem;">No steps indicated.</p>';
+                return;
+            }
+            el.innerHTML = steps.map(s => `
+                <div class="routine-step">
+                    <div class="step-number">${s.step || ''}</div>
+                    <div class="step-body">
+                        <div class="step-type">${s.product_type || ''}</div>
+                        <div class="step-suggestion">${s.suggestion || ''}</div>
+                        ${s.why ? `<div class="step-why">${s.why}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderSteps(routine.morning || [], 'routine-morning');
+        renderSteps(routine.evening || [], 'routine-evening');
+    }
+
+    function renderOTCCard(item, idx) {
+        return `
+            <div class="otc-card" id="otc-card-${idx}" onclick="toggleOTC(${idx})">
+                <div class="otc-title">
+                    <span>${item.name}</span>
+                    <svg class="otc-expand-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <p style="font-size:0.84rem;color:var(--text-page-muted);">${item.what_it_may_help || item.purpose || ''}</p>
+                <div class="otc-details">
+                    ${item.what_it_is ? `<div><div class="otc-detail-label">What it is</div><div>${item.what_it_is}</div></div>` : ''}
+                    ${item.how_to_use ? `<div><div class="otc-detail-label">How to use</div><div>${item.how_to_use}</div></div>` : ''}
+                    ${item.precautions ? `<div><div class="otc-detail-label">Precautions</div><div>${item.precautions}</div></div>` : ''}
+                    ${item.when_to_stop ? `<div><div class="otc-detail-label" style="color:var(--accent-rose);">When to discontinue</div><div style="color:var(--accent-rose);">${item.when_to_stop}</div></div>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function toggleOTC(idx) {
+        const card = document.getElementById('otc-card-' + idx);
+        if (card) card.classList.toggle('expanded');
+    }
+
+    function renderFollowUpQuestions(questions) {
+        const container = document.getElementById('quiz-container');
+        const updateBtn = document.getElementById('update-assessment-btn');
+        if (!questions || questions.length === 0) {
+            container.innerHTML = '<p style="color:var(--text-page-subtle);font-size:0.85rem;">No follow-up questions needed.</p>';
+            if (updateBtn) updateBtn.style.display = 'none';
+            return;
+        }
+        if (updateBtn) updateBtn.style.display = 'none';
+        container.innerHTML = questions.map((q, idx) => `
+            <div class="quiz-question">
+                <label>${idx + 1}. ${q}</label>
+                <div class="quiz-options">
+                    <button class="quiz-opt-btn" onclick="selectQuizOpt(this, ${idx}, '${q.replace(/'/g, "\'")}', 'Yes')">Yes</button>
+                    <button class="quiz-opt-btn" onclick="selectQuizOpt(this, ${idx}, '${q.replace(/'/g, "\'")}', 'No')">No</button>
+                    <button class="quiz-opt-btn" onclick="selectQuizOpt(this, ${idx}, '${q.replace(/'/g, "\'")}', 'Unsure')">Unsure</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function selectQuizOpt(btn, idx, question, answer) {
+        Array.from(btn.parentElement.children).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        quizAnswers[idx] = { question, answer };
+        const updateBtn = document.getElementById('update-assessment-btn');
+        if (updateBtn) updateBtn.style.display = 'inline-flex';
+    }
+
+    async function submitFollowUp() {
+        if (!analysisResultData || Object.keys(quizAnswers).length === 0) return;
+
+        const btn = document.getElementById('update-assessment-btn');
+        btn.disabled = true;
+        btn.textContent = 'Updating assessment…';
+
+        const answers = Object.values(quizAnswers);
+        const headers = { 'Content-Type': 'application/json' };
+        if (customApiKey) headers['X-OpenAI-Api-Key'] = customApiKey;
+
+        try {
+            const res = await fetch('/update-assessment', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ original_analysis: analysisResultData, follow_up_answers: answers })
+            });
+            const data = await res.json();
+            if (data.success) {
+                analysisResultData = data.data;
+                renderResults(data.data);
+                const feedback = document.getElementById('quiz-feedback');
+                feedback.style.display = 'block';
+                feedback.innerHTML = '<strong>Assessment updated</strong> with context from follow-up answers.';
+                showToast('Assessment refined with clinical context', 'success');
+            }
+        } catch(e) {
+            showToast('Could not update assessment', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Update Assessment`;
+        }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       TABS SWITCHING
+    ────────────────────────────────────────────────────── */
+    function switchTab(e, tabId) {
+        const header = e.target.closest('.tabs-header');
+        header.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+
+        const parent = header.parentElement;
+        parent.querySelectorAll('.tab-content').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(tabId);
+        if (target) target.classList.add('active');
+    }
+
+    /* ──────────────────────────────────────────────────────
+       RESET SCREENING
+    ────────────────────────────────────────────────────── */
+    function resetScreening() {
+        selectedFiles = [];
+        analysisResultData = null;
+        quizAnswers = {};
+        renderThumbnails();
+        analyzeBtn.disabled = true;
+        document.getElementById('patient-concern').value = '';
+        document.getElementById('concern-char-count').textContent = '0 / 1000';
+        document.getElementById('results-container').style.display = 'none';
+        document.getElementById('quality-screen').style.display = 'none';
+        document.getElementById('loading-screen').style.display = 'none';
+        document.getElementById('upload-card').style.display = 'block';
+        scrollToScreening();
+    }
+
+    /* ──────────────────────────────────────────────────────
+       COPY & PDF REPORT GENERATION
+    ────────────────────────────────────────────────────── */
+    function copyReport() {
+        if (!analysisResultData) return;
+        const d = analysisResultData;
+        const text = [
+            'SkinAI Visual Screening Report — ' + new Date().toLocaleString(),
+            '------------------------------------------------------------',
+            'SKIN ANALYSIS & VISIBLE FINDINGS',
+            d.skin_analysis || d.summary || '',
+            '',
+            'VISIBLE EVIDENCE',
+            (d.visible_findings || []).map(f => '• ' + f).join('\n'),
+            '',
+            'POSSIBLE DIFFERENTIAL CONDITIONS',
+            (d.possible_conditions || []).map(c => `• ${c.name} (${c.confidence} Confidence)`).join('\n'),
+            '',
+            'WHEN TO SEE A DOCTOR',
+            d.when_to_see_doctor || '',
+            '',
+            'DISCLAIMER',
+            d.disclaimer || ''
+        ].join('\n');
+        navigator.clipboard.writeText(text).then(() => showToast('Dossier copied to clipboard', 'success'));
+    }
+
+    async function generateReport() {
+        if (!analysisResultData) return;
+        showToast('Compiling clinical PDF report…', 'warning');
+        try {
+            const res = await fetch('/generate-report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ analysis: analysisResultData })
+            });
+            const blob = await res.blob();
+            const contentType = res.headers.get('content-type') || '';
+            const ext = contentType.includes('pdf') ? 'pdf' : 'txt';
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `skinai_clinical_dossier.${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`Report downloaded (${ext.toUpperCase()})`, 'success');
+        } catch(e) {
+            showToast('Could not compile report', 'error');
+        }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       PROGRESS TRACKER API INTEGRATION
+    ────────────────────────────────────────────────────── */
+    async function saveToProgress() {
+        if (!analysisResultData || selectedFiles.length === 0) {
+            showToast('No active analysis or image to save', 'warning');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', selectedFiles[0]);
+        const summary = analysisResultData.skin_analysis || analysisResultData.summary || '';
+        formData.append('analysis_summary', summary.substring(0, 200));
+        formData.append('note', 'Screening Entry ' + (new Date().toLocaleDateString()));
+
+        try {
+            const res = await fetch('/progress', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Logged to Progress Tracker', 'success');
+            }
+        } catch(e) {
+            showToast('Could not save to progress store', 'error');
+        }
+    }
+
+    async function loadProgressTimeline() {
+        const timeline = document.getElementById('progress-timeline');
+        try {
+            const res = await fetch('/progress');
+            const data = await res.json();
+            const entries = data.entries || [];
+
+            if (entries.length === 0) {
+                timeline.innerHTML = '<div style="color:var(--text-page-subtle);font-size:0.88rem;grid-column:1/-1;text-align:center;padding:2.5rem;border:1px dashed var(--border-page);border-radius:14px;">No saved entries yet. After running an analysis, click "Save to Progress Tracker" to log longitudinal data.</div>';
+                return;
+            }
+
+            timeline.innerHTML = entries.map((e, idx) => {
+                const date = new Date(e.date).toLocaleDateString();
+                return `
+                    <div class="progress-entry">
+                        <div onclick="loadProgressEntry('${e.id}')" style="cursor:pointer;">
+                            <div style="height:90px;background:rgba(0,0,0,0.03);display:flex;align-items:center;justify-content:center;color:var(--text-page-muted);font-family:var(--font-mono);font-size:0.75rem;">
+                                LOG #${idx + 1} · ${date}
+                            </div>
+                            <div class="progress-entry-info">
+                                <div class="progress-entry-date">${date}</div>
+                                <div class="progress-entry-note">${e.analysis_summary || e.note || 'No notes'}</div>
+                            </div>
+                        </div>
+                        <button class="progress-entry-remove" onclick="deleteProgressEntry('${e.id}')">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                            Delete Log
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        } catch(e) {
+            timeline.innerHTML = '<div style="color:var(--accent-rose);font-size:0.85rem;padding:1rem;">Failed to load progress records.</div>';
+        }
+    }
+
+    async function loadProgressEntry(id) {
+        try {
+            const res = await fetch(`/progress/${id}`);
+            const data = await res.json();
+            if (data.success && data.entry) {
+                const entry = data.entry;
+                showToast(`Loaded entry from ${new Date(entry.date).toLocaleDateString()}`, 'success');
+                if (entry.image_data) {
+                    loadCompareFromUrl(entry.image_data, 'before');
+                    showView('compare');
+                }
+            }
+        } catch(e) {
+            showToast('Could not load entry image', 'error');
+        }
+    }
+
+    async function deleteProgressEntry(id) {
+        try {
+            const res = await fetch(`/progress/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                showToast('Entry removed', 'success');
+                loadProgressTimeline();
+            }
+        } catch(e) {
+            showToast('Could not delete entry', 'error');
+        }
+    }
+
+    async function deleteAllProgress() {
+        if (!confirm('Clear all progress records? This action cannot be undone.')) return;
+        try {
+            const res = await fetch('/progress', { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                showToast('All progress records cleared', 'success');
+                loadProgressTimeline();
+            }
+        } catch(e) {
+            showToast('Could not clear records', 'error');
+        }
+    }
+
+    /* ──────────────────────────────────────────────────────
+       BEFORE / AFTER COMPARISON SLIDER
+    ────────────────────────────────────────────────────── */
+    function loadCompareImage(side, input) {
+        const file = input.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        loadCompareFromUrl(url, side);
+    }
+
+    function loadCompareFromUrl(url, side) {
+        compareImages[side] = url;
+        const previewEl = document.getElementById('compare-' + side + '-preview');
+        previewEl.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">`;
+        previewEl.style.border = '2px solid var(--text-page)';
+
+        if (compareImages.before && compareImages.after) {
+            initComparisonSlider();
+        }
+    }
+
+    function initComparisonSlider() {
+        const viewer = document.getElementById('comparison-viewer');
+        const wrapper = document.getElementById('compare-wrapper');
+        const beforeImg = document.getElementById('compare-before-img');
+        const afterImg = document.getElementById('compare-after-img');
+        const afterWrap = document.getElementById('compare-after-img-wrap');
+        const slider = document.getElementById('compare-slider');
+
+        beforeImg.src = compareImages.before;
+        afterImg.src = compareImages.after;
+        viewer.style.display = 'block';
+        viewer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        afterWrap.style.clipPath = 'inset(0 50% 0 0)';
+        slider.style.left = '50%';
+
+        let dragging = false;
+
+        function setPosition(clientX) {
+            const rect = wrapper.getBoundingClientRect();
+            let x = ((clientX - rect.left) / rect.width) * 100;
+            x = Math.max(2, Math.min(98, x));
+            afterWrap.style.clipPath = `inset(0 ${100 - x}% 0 0)`;
+            slider.style.left = x + '%';
+        }
+
+        slider.onmousedown = () => { dragging = true; };
+        window.onmousemove = (e) => { if (dragging) setPosition(e.clientX); };
+        window.onmouseup = () => { dragging = false; };
+
+        slider.ontouchstart = (e) => { dragging = true; e.preventDefault(); };
+        window.ontouchmove = (e) => { if (dragging && e.touches[0]) setPosition(e.touches[0].clientX); };
+        window.ontouchend = () => { dragging = false; };
+    }
+
+    /* ──────────────────────────────────────────────────────
+       TOAST NOTIFICATIONS
+    ────────────────────────────────────────────────────── */
+    function showToast(msg, type = 'success') {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        const icon = type === 'error' ? '✕' : type === 'warning' ? '⚠' : '✓';
+        toast.innerHTML = `<span style="font-weight:700;">${icon}</span> <span>${msg}</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => { 
+            toast.style.opacity = '0'; 
+            toast.style.transform = 'translateY(10px)'; 
+            setTimeout(() => toast.remove(), 350); 
+        }, 3200);
+    }
+    </script>
+</body>
+</html>
